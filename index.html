@@ -56,6 +56,7 @@ footer{text-align:center;padding:24px;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}button:hover{transform:none}}
 .foto{margin:12px 0}.foto img{width:100%;max-height:360px;object-fit:cover;border-radius:12px;display:block;background:#e8dfcd}.foto figcaption{font-size:.75rem;opacity:.7;margin-top:4px}.artigo p{line-height:1.65}.artigo h4{margin:16px 0 8px}
 .abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}.abc button{font:800 1.2rem Unbounded,sans-serif;padding:12px 4px}.abc-big{font:800 4rem Unbounded,sans-serif;color:var(--red)}
+#porta{position:fixed;inset:0;z-index:50;background:var(--ink);overflow:auto;padding:24px 16px;display:flex}#porta .card{margin:auto;max-width:420px}#porta button,#porta .btn{width:100%;margin-top:10px;text-align:center;display:block;box-sizing:border-box}#porta details{margin-top:14px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -249,7 +250,8 @@ L.forEach(x=>x.vid=VID_ID[x.id]);
 const $=s=>document.querySelector(s), app=$("#app");
 let P={done:{},notes:{},cards:{}};
 try{P=Object.assign(P,JSON.parse(localStorage.getItem("poehali")||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem("poehali",JSON.stringify(P))}catch(e){}};
+const persist=()=>{try{localStorage.setItem("poehali",JSON.stringify(P))}catch(e){}};
+const save=()=>{P.ts=Date.now();persist();window.onSave&&window.onSave()};
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const plain=s=>s.replace(/\u0301/g,"");
 const norm=s=>plain(s).toLowerCase().replace(/ё/g,"е").replace(/[.,!?;:«»"—]/g,"").replace(/\s+/g," ").trim();
@@ -419,6 +421,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
    for(const k in o.notes)o.notes[k]=String(o.notes[k]);P=Object.assign({done:{},notes:{},cards:{},exam:{},days:{}},o);for(const k in P.exam)P.exam[k]=+P.exam[k]||0;save();go("progresso")}
   catch(x){$("#bkfb").textContent="Código inválido."}}
 });
+
 // ===== CULTURA, HISTÓRIA E TURISMO =====
 const HIST=[["862","Rúrik em Nóvgorod, marco tradicional do início da Rus'.","Русь"],["988","Batismo da Rus' sob o príncipe Vladímir.","креще́ние"],["1237–1480","Domínio mongol (a Horda de Ouro).","орда́"],["1547","Ivan IV, o Terrível, é coroado o primeiro tsar.","царь"],["1703","Pedro, o Grande, funda São Petersburgo.","импе́рия"],["1812","Guerra contra a invasão de Napoleão.","война́"],["1861","Fim da servidão.","свобо́да"],["1917","Revoluções de fevereiro e outubro.","револю́ция"],["1922","Criação da União Soviética.","СССР"],["1941–1945","Grande Guerra Patriótica (parte da 2ª Guerra Mundial).","побе́да"],["1961","Gagárin é o primeiro ser humano no espaço.","ко́смос"],["1991","Fim da União Soviética; surge a Federação Russa.","переме́ны"],["2022","A Rússia inicia a invasão em larga escala da Ucrânia; a guerra muda viagens, sanções e a vida no país.","война́"]];
 const CULT=[["Literatura","Púchkin, Dostoiévski, Tolstói, Tchékhov, Akhmátova.","литерату́ра"],["Música","Tchaikóvski, Rachmáninov, o rock de Кино.","му́зыка"],["Balé e teatro","Teatro Bolshói em Moscou, Mariínski em São Petersburgo.","бале́т"],["Mesa","Borsch (também central na cultura ucraniana), pelméni, blini, chá do samovar.","ку́хня"],["Festas","Ano-Novo é a grande festa; Máslenitsa despede o inverno com blini.","пра́здник"],["Vida cotidiana","Dacha no verão, bánia (sauna) e tirar os sapatos ao entrar em casa.","да́ча"]];
@@ -607,6 +610,7 @@ views.licao=id=>{let h=base(id);const w=IDS.indexOf(id);
  if(wt==="licao"){const g=GRAM[id];const card=`<div class="card artigo" style="margin-bottom:16px"><span class="tag">Entenda antes de praticar</span><h3>${g[0]}</h3><p>${g[1]}</p>${g[2].split(";").map(e=>{const [r,p]=e.split("=");return `<div class="row">${sb(r)}<span><b>${r}</b><br>${p}</span></div>`}).join("")}</div>`;
   return h.replace(/(<div class="row" style="margin-bottom:16px">[\s\S]*?<\/div>)/,(m)=>m+card)}
  return h};
+
 // ===== EXPLORAR O ALFABETO (semana 1) =====
 // letra | nome em russo | som para brasileiro | palavra | tradução | pronúncia | grupo
 const ABC=`Аа|а|"a" de casa|а́рбуз|melancia|ar-BUS|0
@@ -658,7 +662,71 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(d.abc!==undefined){letra=+d.abc;$("#ficha").innerHTML=ficha();say(ABC[letra][3]);if(b.closest(".abc"))$("#ficha").scrollIntoView({block:"center"})}
  else if(d.jogo!==undefined){const ok=ABC.map((a,k)=>k).filter(k=>ABC[k][6]!=="3"),pick=shuf(ok).slice(0,4);alvo=pick[0];$("#jfb").textContent="";$("#opcoes").innerHTML=shuf(pick).map(k=>`<button data-chute="${k}">${ABC[k][0]}</button>`).join("");say(ABC[alvo][3])}
  else if(d.chute!==undefined&&alvo!==null){const f=$("#jfb"),c=+d.chute===alvo;f.className="fb "+(c?"ok":"no");f.textContent=c?`Отли́чно! ${ABC[alvo][3]} = ${ABC[alvo][4]}`:"Ещё раз! Ouça de novo."}});
+
+// ===== LOGIN COM GOOGLE E PROGRESSO NA NUVEM =====
+const FB_CONFIG={apiKey:"AIzaSyCln7o8TfB1nODN0GhWIQBsn3gu94PZm0Y",authDomain:"aprenda-russo.firebaseapp.com",projectId:"aprenda-russo",storageBucket:"aprenda-russo.firebasestorage.app",messagingSenderId:"212697026960",appId:"1:212697026960:web:248dd5fbfa083653132315"};
+const FB_URL="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+const NUVEM=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
+let fb=null,user=null,pronto=false,timer=null,unsub=null,status="",visitante=false,sujo=false;
+const vazio=()=>({done:{},notes:{},cards:{},exam:{},days:{},score:{}});
+// junta dois progressos sem apagar nada: em conflito, vale o mais recente
+function junta(a,b){a=Object.assign(vazio(),a);b=Object.assign(vazio(),b);const [v,n]=(a.ts||0)<=(b.ts||0)?[a,b]:[b,a],r=vazio();
+ for(const k of ["done","cards","days"])r[k]={...v[k],...n[k]};
+ r.notes={...v.notes};for(const k in n.notes)if(n.notes[k]||!r.notes[k])r.notes[k]=String(n.notes[k]);
+ r.exam={...v.exam};for(const k in n.exam)r.exam[k]=Math.max(+r.exam[k]||0,+n.exam[k]||0);
+ r.score={...v.score};for(const k in n.score)r.score[k]={...n.score[k],...v.score[k]};
+ r.ts=Math.max(a.ts||0,b.ts||0);return r}
+const igual=(a,b)=>["done","notes","cards","exam","days","score"].every(k=>{const x=a[k]||{},y=b[k]||{};return Object.keys({...x,...y}).every(i=>JSON.stringify(x[i])===JSON.stringify(y[i]))});
+function aplica(m){const mudou=!igual(P,m);P=Object.assign(m,{uid:user.uid});persist();
+ const f=document.activeElement;if(mudou&&current[0]!=="prova"&&!(f&&/INPUT|TEXTAREA/.test(f.tagName)))go(current[0],current[1],true)}
+function mostra(s){status=s;const el=$("#syncst");if(el)el.textContent=s}
+const ref=()=>fb.doc(fb.db,"users",user.uid);
+async function envia(){clearTimeout(timer);if(!user||!pronto)return false;const uid=user.uid;mostra("Salvando…");
+ try{const m=await fb.runTransaction(fb.db,async t=>{const s=await t.get(ref());const j=junta(s.exists()?JSON.parse(s.data().data):{},P);t.set(ref(),{data:JSON.stringify(j),updatedAt:fb.serverTimestamp()});return j});
+  if(!user||user.uid!==uid)return false;sujo=false;aplica(junta(m,P));mostra("Salvo na nuvem ✓");return true}
+ catch(e){mostra("Ainda não salvo na nuvem. Verifique a internet.");timer=setTimeout(envia,15000);return false}}
+window.onSave=()=>{if(!user)return;P.uid=user.uid;persist();sujo=true;mostra("Salvando…");clearTimeout(timer);timer=setTimeout(envia,2000)};
+addEventListener("online",()=>{if(sujo)envia()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&sujo)envia()});
+function entrou(u){user=u;pronto=false;unsub&&unsub();unsub=null;
+ if(!u){go(current[0],current[1],true);if(!visitante)porta();return}
+ // progresso de outra conta neste aparelho não se mistura
+ if(P.uid&&P.uid!==u.uid){P=vazio();persist()}
+ fecha();mostra("Carregando seu progresso…");go(current[0],current[1],true);
+ unsub=fb.onSnapshot(ref(),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+   let r={};try{if(s.exists())r=JSON.parse(s.data().data)}catch(e){mostra("Não consegui ler o progresso salvo.");return}
+   const m=junta(r,P),falta=!s.exists()||!igual(r,m);pronto=true;aplica(m);if(falta){sujo=true;envia()}else mostra("Salvo na nuvem ✓")},
+  ()=>mostra("Sem acesso à nuvem. Confira as regras do banco."))}
+const emApp=/FBAN|FBAV|Instagram|; wv\)|WhatsApp/i.test(navigator.userAgent),emQuadro=window.top!==window;
+function fecha(){const g=$("#porta");g&&g.remove();document.body.style.overflow=""}
+function porta(msg){fecha();const g=document.createElement("div");g.id="porta";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Entrar");
+ g.innerHTML=`<div class="card"><h1>Поехали!</h1><p>Entre com sua conta Google para salvar seu progresso e continuar em qualquer aparelho.</p>
+ ${emApp?`<div class="tip">Você abriu o link dentro de um aplicativo. Toque em ⋮ e escolha <b>Abrir no Chrome</b> (ou no navegador) para entrar.</div>`:""}
+ ${emQuadro?`<a class="btn primary" href="${location.href}" target="_blank" rel="noopener">Abrir o curso em tela cheia ↗</a>`:`<button class="primary" data-entrar ${fb?"":"disabled"}>${fb?"Entrar com Google":"Carregando…"}</button>`}
+ <p class="fb no" id="loginfb" aria-live="polite">${msg||""}</p>
+ <button data-visitante>Continuar sem conta (salva só neste aparelho)</button>
+ <details><summary>Privacidade: o que fica guardado</summary><p>Ao entrar, o Google Firebase guarda seu nome, e-mail e foto da conta, para o login, além do seu progresso e dos textos que você escrever nas tarefas, para sincronizar seu curso. Não escreva dados sensíveis. Em “Meu percurso” você pode apagar o progresso da nuvem. Para excluir também a conta de acesso, fale com quem compartilhou o curso com você.</p></details></div>`;
+ document.body.appendChild(g);document.body.style.overflow="hidden"}
+const conta=()=>!NUVEM?"":user?`<div class="card" style="margin-top:16px"><p>Conectada como <b>${esc(user.displayName||user.email||"")}</b></p><p id="syncst" aria-live="polite">${status}</p><div class="row"><button data-sair>Sair</button><button data-apagar>Apagar meu progresso da nuvem</button></div></div>`
+ :`<div class="card" style="margin-top:16px"><p>Seu progresso está salvo <b>só neste aparelho</b>.</p><button data-porta>Entrar com Google</button></div>`;
+for(const k of ["inicio","progresso"]){const v=views[k];views[k]=a=>v(a)+conta()}
+views.trilhas=views.progresso;
+const limpa=()=>{P=vazio();try{localStorage.removeItem("poehali")}catch(e){}};
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.entrar!==undefined){const p=new fb.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+  fb.signInWithPopup(fb.auth,p).catch(x=>{const el=$("#loginfb");if(el)el.textContent=x.code==="auth/popup-blocked"?"O navegador bloqueou a janela. Permita pop-ups e tente de novo.":x.code==="auth/unauthorized-domain"?"Este endereço ainda não foi autorizado no Firebase.":x.code==="auth/popup-closed-by-user"?"A janela foi fechada antes de terminar.":"Não deu para entrar ("+x.code+")."})}
+ else if(d.visitante!==undefined){visitante=true;fecha()}
+ else if(d.porta!==undefined){visitante=false;porta()}
+ else if(d.sair!==undefined){if(sujo&&!(await envia())&&!confirm("Ainda há progresso não salvo na nuvem. Sair mesmo assim e perdê-lo?"))return;clearTimeout(timer);unsub&&unsub();unsub=null;sujo=false;limpa();visitante=false;await fb.signOut(fb.auth)}
+ else if(d.apagar!==undefined){if(!confirm("Apagar todo o seu progresso, da nuvem e deste aparelho? Não dá para desfazer."))return;
+  clearTimeout(timer);unsub&&unsub();unsub=null;pronto=false;sujo=false;
+  try{await fb.deleteDoc(ref())}catch(x){alert("Não consegui apagar agora. Tente de novo com internet.");return entrou(user)}
+  limpa();visitante=false;await fb.signOut(fb.auth)}});
 go("inicio");
+if(NUVEM){porta();
+ Promise.all(["app","auth","firestore"].map(n=>import(FB_URL+n+".js"))).then(([A,U,F])=>{const app=A.initializeApp(FB_CONFIG);fb={...U,...F,auth:U.getAuth(app),db:F.getFirestore(app)};
+  if($("#porta"))porta();U.onAuthStateChanged(fb.auth,entrou)})
+ .catch(()=>{porta("Não foi possível carregar o login. Confira a internet e recarregue.")})}
 </script>
 </body>
 </html>
