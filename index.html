@@ -54,6 +54,8 @@ td small{color:#555;display:block}
 .flip{min-height:200px;display:grid;place-items:center;text-align:center;font:800 2rem Unbounded,sans-serif;width:100%;border-radius:24px}
 footer{text-align:center;padding:24px;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}button:hover{transform:none}}
+.foto{margin:12px 0}.foto img{width:100%;max-height:360px;object-fit:cover;border-radius:12px;display:block;background:#e8dfcd}.foto figcaption{font-size:.75rem;opacity:.7;margin-top:4px}.artigo p{line-height:1.65}.artigo h4{margin:16px 0 8px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}.abc button{font:800 1.2rem Unbounded,sans-serif;padding:12px 4px}.abc-big{font:800 4rem Unbounded,sans-serif;color:var(--red)}
 </style>
 </head>
 <body>
@@ -203,7 +205,7 @@ const N=(id,n,t,ru,vid,v,tip,q,g,sp,w,m)=>{const V=v.split(";").map(x=>x.split("
  q:q.map((s,k)=>{const [p,c,...e]=s.split("|"),o=[...e];o.splice(k%3,0,c);return [p,o,k%3]}),
  gap:g.map(s=>{const [f,a]=s.split("|");const full=f.replace("___",a);return [f,a,full]}),
  sp:sp.map(s=>s.split("|")),w:[w[0],w.slice(1)]})};
-N("d1",0,"Família e pessoas","Семья́","eUKXcwVc1oE","семья́=família=sim-IA;мать=mãe=mat;оте́ц=pai=a-TIÊTS;брат=irmão=brat;сестра́=irmã=sis-TRA;па́рень=namorado; rapaz=PA-rin",
+N("d1",0,"Família e pessoas","Семья́","eUKXcwVc1oE","семья́=família=sim-IA;мать=mãe=mat;оте́ц=pai=a-TIÊTS;брат=irmão=brat;сестра́=irmã=sis-TRA;па́рень=namorado, rapaz=PA-rin",
 "Posse concorda com o objeto: <b>мой брат, моя́ сестра́, моё окно́</b>.",["Como dizer «minha irmã»?|моя́ сестра́|мой сестра́|моё сестра́","Оте́ц é:|pai|avô|tio"],["Э́то моя́ ___. (irmã)|сестра","У меня́ есть ___. (irmão)|брат"],["Э́то моя́ семья́.|Esta é a minha família."],["Escreva: «Este é o meu irmão.»","это мой брат"],"Apresente 3 pessoas de uma foto em russo.");
 N("d2",0,"Números, horas e dias","Вре́мя","tz4WXPaWpwM","оди́н, два, три=um, dois, três=a-DIN, dva, tri;час=hora=tchas;сего́дня=hoje=si-VÔD-nia;за́втра=amanhã=ZAF-tra;понеде́льник=segunda-feira=pa-ni-DIÊL-nik;суббо́та=sábado=su-BÔ-ta",
 "1 час, 2–4 часа́, 5 ou mais часо́в. O número decide o final da palavra.",["Cinco horas:|пять часо́в|пять часа́|пять час","За́втра é:|amanhã|ontem|hoje"],["Сейча́с два ___.|часа","___ понеде́льник.|сегодня"],["Ско́лько сейча́с вре́мени?|Que horas são?","За́втра суббо́та.|Amanhã é sábado."],["Escreva: «Hoje é sábado.»","сегодня суббота"],"Diga as horas em russo 5 vezes hoje.");
@@ -440,7 +442,7 @@ let wt="licao",wid="";
 const card=(t,body)=>`<div class="card" style="margin-bottom:16px"><h3>${t}</h3>${body}</div>`;
 views.licao=id=>{if(id!==wid){wid=id;wt="licao"}
  const ids=MODS.flatMap(m=>m[2]),w=ids.indexOf(id),x=les(id),pod=PODS[Math.floor(w/4)];
- const tabs=[["licao","Lição"],["musica","Música"],["cinema",FILM[w]?"Cinema e vídeo":"Podcast"],["cultura","Cultura e história"],["turismo","Turismo"],...(w>=16?[["noticias","Notícias"]]:[]),["cartas","Flashcards"]];
+ const tabs=[["licao","Lição"],["cultura","Cultura"],["historia","História"],["turismo","Lugares"],["musica","Música"],["cinema",FILM[w]?"Cinema e vídeo":"Podcast"],...(w>=16?[["noticias","Notícias"]]:[]),["cartas","Flashcards"]];
  const plan=card(`Semana ${w+1}: seu plano`,DIAS.map((d,i)=>`<div class="row"><button data-day="${id+i}" class="${P.days[id+i]?"primary":""}" aria-pressed="${!!P.days[id+i]}">${P.days[id+i]?"✓":"Dia "+(i+1)}</button><span>${d}</span></div>`).join(""));
  let body="";
  if(wt==="licao"){const h=lessonBase(id);body=plan+h.slice(h.indexOf('<div class="card">')).replace(`<button data-done="${id}"`,`<button hidden data-done="${id}"`)}
@@ -462,7 +464,7 @@ views.inicio=()=>home()+card("Como estudar",`<p>Ouça e veja muito conteúdo que
 // ===== MENU POR SEMANAS E CONSOLIDADO =====
 P.score=P.score||{};
 const IDS=MODS.flatMap(m=>m[2]);
-const EXTRAS_W=w=>["mus","film","pod","cult","trip","news"].filter(k=>(P.notes[k+w]||"").trim()).length;
+const EXTRAS_W=w=>["mus","film","pod","cult","hist","trip","news"].filter(k=>(P.notes[k+w]||"").trim()).length;
 // guarda só a 1ª tentativa de cada exercício (roda depois do motor)
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||current[0]!=="licao"||(b.dataset.opt===undefined&&b.dataset.check===undefined))return;
  const box=b.closest(".task,.card"),f=box.querySelector(".fb");if(!f||!/\b(ok|no)\b/.test(f.className))return;
@@ -484,6 +486,178 @@ const go0=go;
 go=(p,arg,keep)=>{if(p==="trilhas")p="progresso";go0(p,arg,keep);const nav=$("#nav");
  nav.innerHTML+=IDS.map((id,w)=>`<button data-lesson="${id}" class="${p==="licao"&&arg===id?"on":""}" aria-label="Semana ${w+1}">${weekDone(id)===5?"✓ ":""}Semana ${w+1}</button>`).join("");
  const on=nav.querySelector(".on");nav.scrollLeft=on?Math.max(0,on.offsetLeft-90):0};
+// ===== BASE DE CONTEÚDO (vem antes das atividades) =====
+// cada item: [título, palavra russa, arquivo no Wikimedia Commons, texto (parágrafos separados por ¦), vídeo?, legenda do vídeo?]
+const CULTURA=[
+["O alfabeto cirílico","а́збука","","O russo usa o cirílico, um alfabeto com 33 letras. Sua origem está ligada à missão dos irmãos Cirilo e Metódio entre os povos eslavos no século IX: eles criaram o glagolítico, e o cirílico foi desenvolvido depois por seus discípulos, com muita base no alfabeto grego.¦Para um brasileiro, há três grupos: letras amigas (А, К, М, О, Т), falsas amigas (В soa “v”, Н soa “n”, Р é um “r” vibrante, С soa “s”) e letras novas (Ж, Ц, Ш, Щ, Ы).¦Em 1918, uma reforma ortográfica eliminou algumas letras e simplificou a escrita."],
+["Nomes, patronímicos e apelidos","и́мя и о́тчество","Russian-Matroshka no bg.jpg","O nome russo completo tem três partes: nome, patronímico (derivado do nome do pai) e sobrenome. Quem se chama Anna e é filha de Ivan é Анна Ивановна.¦Nome + patronímico é o tratamento de respeito com professores, chefes e pessoas mais velhas. Entre amigos usam-se diminutivos: Александр vira Саша, Мария vira Маша, Екатерина vira Катя.¦Muitos sobrenomes mudam conforme o gênero: Иванов para ele, Иванова para ela.","wuajJuYsSYc","Brasileiros contam como é viver na Rússia"],
+["A dacha","да́ча","Dommuzejpasternak.jpg","A dacha é a casa de campo, que pode ser desde um barracão simples até uma casa confortável. No verão, muitas famílias passam os fins de semana lá, plantando batata, pepino, tomate e frutas vermelhas.¦Na época soviética, o pequeno lote era também um reforço importante para a mesa. Dele vêm as conservas (соленья) e geleias que atravessam o inverno.¦Шашлык (espetinho), banya e conversa até tarde completam o ritual. A foto mostra a casa-museu do escritor Boris Pasternak, numa vila de dachas perto de Moscou.","CyN1qDl5NFo","Tour por uma dacha (em russo, para aprendizes)"],
+["Chá e samovar","чай и самова́р","Russian Silver Samovar.jpg","O chá é a bebida da conversa. Ele chegou à Rússia no século XVII pelas caravanas vindas da China.¦O samovar aquece a água; num bule pequeno fica o chá bem concentrado (заварка), que cada um dilui a gosto. A cidade de Tula ficou famosa por fabricar samovares.¦O chá costuma vir com limão, geleia, mel, biscoitos ou doces. “Пойдём попьём чаю” é um convite para sentar e conversar."],
+["Hospitalidade e mesa de casa","гостеприи́мство","Pelmeni Russian.jpg","Quem visita uma casa russa tira os sapatos na entrada e costuma ganhar chinelos (тапочки). Levar um bolo, chocolates ou flores é gentil. Com flores, ofereça número ímpar: números pares são para funerais.¦O anfitrião insiste para você comer mais. Pelmeni, pequenas massas recheadas de carne, são o clássico de casa, servidos com smetana (creme azedo).¦Muitos russos parecem sérios com desconhecidos: sorrir sem motivo não é o padrão. Em casa, o clima costuma ser caloroso.","Zy-9Sht9UH4","Costumes russos que surpreendem brasileiros"],
+["Ano-Novo, a grande festa","Но́вый год","Салат Оливье 03.jpg","O Ano-Novo é a festa mais querida. Tem árvore (ёлка), Дед Мороз (o Vovô do Gelo) e sua neta Снегурочка, que entregam presentes.¦Na mesa não pode faltar a salada Оливье, parente da nossa maionese de batata, além de tangerinas. À meia-noite, ouvem-se os sinos do Kremlin e há quem faça um pedido.¦O Natal ortodoxo vem depois, em 7 de janeiro, porque a Igreja Russa segue o calendário juliano.","8FTBO75tzD0","Uma russa fala de tradições que estranham os brasileiros"],
+["O metrô de Moscou","метро́","MosMetro KomsomolskayaKL img2 asv2018-01.jpg","Inaugurado em 1935, o metrô de Moscou é transporte e museu ao mesmo tempo. Várias estações antigas têm mármore, mosaicos, vitrais e lustres; eram os “palácios para o povo”, também uma vitrine política do regime.¦Vale visitar Комсомольская (na foto), Маяковская e Площадь Революции.¦Frases úteis: Где метро? (Onde fica o metrô?) e Следующая станция… (Próxima estação…)."],
+["Artesanato popular","наро́дные про́мыслы","Khohloma set 1996.JPG","A хохлома é a pintura em madeira com vermelho, preto e dourado, usada em colheres e tigelas. A гжель é a cerâmica branca com desenhos azuis.¦A matriôshka surgiu no fim do século XIX, com influência de bonecas japonesas, e virou símbolo do país.¦Há ainda os xales floridos de Pávlovski Posad e as caixinhas laqueadas de Pálekh."],
+["Máslenitsa e os blini","Ма́сленица","Blini Tanya.jpg","A Máslenitsa é a semana que antecede a Grande Quaresma ortodoxa e também se despede do inverno, com raízes pré-cristãs.¦Come-se muito блины, panquecas finas, redondas e douradas, associadas ao sol, com smetana, mel, geleia ou caviar.¦Há brincadeiras ao ar livre, passeios e, no último dia, a queima de um boneco de palha. No domingo, é costume pedir perdão uns aos outros.","imRYCdFu_I0","Um brasileiro numa Máslenitsa no interior da Rússia"],
+["A vida no trem","по́езд","Prokudin-Gorskii-25.jpg","Num país enorme, viajar de trem pode durar dias. No vagão плацкарт, aberto, ou купе, com quatro leitos, os passageiros dividem comida e histórias.¦Há água fervente no самовар ou titan do vagão, e o chá vem no tradicional suporte de metal (подстаканник).¦A foto antiga é de Prokúdin-Górski, pioneiro da fotografia colorida, que registrou o Império Russo no início do século XX."],
+["Sopas e mesa russa","ру́сская ку́хня","Borscht with cream.jpg","Sopa é coisa séria no almoço: щи (de repolho), солянка (azedinha e forte), уха (de peixe) e окрошка (fria, para o verão).¦O борщ, de beterraba, é muito comido na Rússia; é prato de raiz ucraniana, e a cultura de prepará-lo na Ucrânia é reconhecida pela UNESCO.¦Pão preto de centeio, pepino em conserva, гречка (trigo-sarraceno) e квас, bebida fermentada de pão, completam a mesa."],
+["Páscoa e os ovos","Па́сха","Fabergé egg Rome 05.JPG","A Páscoa é a principal festa do calendário ortodoxo. Pintam-se ovos e prepara-se o кулич (pão doce alto) e a пасха (doce de queijo fresco).¦A saudação é Христос воскрес! e a resposta, Воистину воскрес!¦Os ovos Fabergé, joias feitas pela oficina de Carl Fabergé para a família imperial, nasceram dessa tradição de presentear ovos.","fhmB15I0OMc","Máslenitsa: comida, brincadeiras e história (em inglês)"],
+["Superstições","приме́ты","Siamese cat.jpg","Não se cumprimenta por cima da soleira da porta. Assobiar dentro de casa “espanta o dinheiro”.¦Se você volta porque esqueceu algo, olhe no espelho antes de sair de novo. Antes de uma viagem longa, muitos sentam um instante em silêncio.¦O gato é bem-vindo: costuma ser o primeiro a entrar numa casa nova. Para desejar sorte numa prova, diz-se Ни пуха, ни пера, e responde-se К чёрту!"],
+["Igrejas e cúpulas","це́рковь","St Basils Cathedral, Moscow (149189056).jpg","A Igreja Ortodoxa marcou a arte, o calendário e a arquitetura. As cúpulas em forma de cebola (луковицы) são a imagem mais conhecida.¦Dentro, há ícones e a iconóstase, parede de imagens diante do altar. Em geral, mulheres cobrem a cabeça e os fiéis ficam de pé.¦A Rússia é também multirreligiosa: há grandes comunidades muçulmanas, budistas e judaicas, além de quem não tem religião."],
+["A bánia","ба́ня","Typical Russian Banya.jpg","A баня é a sauna a vapor tradicional. Joga-se água nas pedras quentes e usa-se um feixe de ramos de bétula ou carvalho (веник) para massagear a pele.¦Depois vem o choque: água fria, neve ou um lago, seguido de chá.¦Ao sair, diz-se С лёгким паром!, “que o vapor tenha sido leve”. Calor intenso não é indicado para todo mundo; quem tem problema de saúde deve perguntar ao médico.","nrDUPDOfyQE","Dacha, bánia e churrasco (em inglês)"],
+["O inverno","зима́","Ushanka of Soldier of Soviet Army-6.jpg","Em boa parte do país o inverno é longo. Na Iacútia, as temperaturas chegam a menos 50 °C.¦Vestem-se camadas: шапка-ушанка (gorro com abas), шарф, варежки e, no campo, валенки, botas de feltro. Dentro das casas o aquecimento central é forte.¦O inverno também é festa: patinação, esqui, trenós e esculturas de gelo."],
+["Trabalho e etiqueta","рабо́та","Азарова1.jpg","No trabalho, o começo tende a ser formal: вы, nome e patronímico, e pontualidade. A proximidade vem com o tempo.¦A franqueza pode soar dura para um brasileiro, mas muitas vezes é só objetividade. Homens costumam apertar as mãos.¦Em 23 de fevereiro (Defensor da Pátria) e 8 de março (Dia da Mulher), os escritórios costumam trocar presentes. A imagem é de porcelana гжель."],
+["O balé","бале́т","Swanlakemordkin.jpg","A Rússia é referência mundial em balé. O Bolshói, em Moscou, e o Mariínski, em São Petersburgo, são as casas mais famosas.¦Com música de Tchaikóvski, O Lago dos Cisnes, A Bela Adormecida e O Quebra-Nozes são clássicos.¦O Brasil tem uma ligação especial: a única escola do Bolshói fora da Rússia fica em Joinville (SC)."],
+["Música","му́зыка","Moscow 05-2017 img41 Conservatory.jpg","Na música clássica, ouça Tchaikóvski, Mússorgski, Rimski-Kórsakov, Rachmáninov, Prokófiev e Chostakóvitch.¦No século XX, os барды cantavam poesia ao violão (Vladímir Vyssótski, Bulat Okudjava). Nos anos 1980, o rock de Кино, Аквариум e ДДТ embalou uma geração.¦A balalaica, triangular e de três cordas, é o instrumento popular mais conhecido."],
+["Xadrez","ша́хматы","Checkmate2.jpg","O xadrez é muito popular e foi incentivado pelo Estado soviético como símbolo de força intelectual.¦A escola soviética e russa produziu campeões como Botvínnik, Spássky, Kárpov e Kaspárov.¦Palavras: конь (cavalo), слон (bispo, literalmente “elefante”), ладья (torre, “barco”), ферзь (dama) e шах и мат."],
+["Ler é tradição","кни́га","Moscow RussianStateLibrary 0987.jpg","A literatura russa ocupa lugar central na identidade do país. Crianças decoram poemas, e Púchkin é tratado como o fundador da língua literária moderna.¦Para começar em russo, vá de contos populares (сказки), depois contos curtos de Tchékhov.¦A foto mostra a Biblioteca Estatal da Rússia, em Moscou, uma das maiores do mundo."],
+["Cinema","кино́","Mosfilm 2024 stamp of Russia.jpg","O cinema soviético foi decisivo: Eisenstein revolucionou a montagem; Tarkóvski fez filmes contemplativos e poéticos.¦As comédias de Gaidái e Riazánov são repetidas na TV até hoje e rendem frases que todo mundo cita.¦O estúdio Мосфильм, em Moscou, disponibiliza parte do acervo na internet. A imagem é um selo comemorativo do estúdio."],
+["Os grandes romances","рома́н","Tula YasnayaPolyana asv2019-09 img09 aerial view (cropped).jpg","Tolstói escreveu Guerra e Paz e Anna Kariênina; Dostoiévski, Crime e Castigo e Os Irmãos Karamázov; Gógol, Almas Mortas; Bulgákov, O Mestre e Margarida.¦Na poesia do século XX, destacam-se Anna Akhmátova e Marina Tsvetáieva, que viveram tempos de censura e perseguição.¦A foto é de Iásnaia Poliana, a propriedade de Tolstói, hoje museu."],
+["Cosmos","ко́смос","Sputnik-1.jpg","Em 1957, o Sputnik-1 (na foto, um modelo dele) abriu a era espacial. Em 1961, Gagárin fez o primeiro voo humano; em 1963, Valentina Tereshkova foi a primeira mulher no espaço.¦O dia 12 de abril é o Dia da Cosmonáutica.¦Curiosidade: a palavra спутник significa “companheiro de viagem”."]];
+
+const HISTORIA=[
+["Antes da Rus': os eslavos do leste","славя́не","LadogaKrepost.jpg","Entre os séculos VI e IX, tribos eslavas ocupavam as florestas e rios do leste da Europa, convivendo com povos fino-úgricos e bálticos. Rios como o Volga e o Dniepre eram as estradas do comércio entre o Báltico, Bizâncio e o mundo árabe.¦Pela crônica antiga, em 862 o varegue (nórdico) Rúrik foi chamado a governar. Stáraia Ládoga, na foto, é um dos lugares ligados a esse começo.","mONj9zjRjLQ","Visão geral em 5 minutos (mapas, em inglês)"],
+["A Rus' de Kiev","Ки́евская Русь","80-391-0151 Kyiv St.Sophia's Cathedral RB 18 2 (cropped).jpg","A partir do fim do século IX, Kiev tornou-se o centro de um grande Estado eslavo do leste. Russos, ucranianos e bielorrussos reivindicam essa herança.¦Sob Iaroslav, o Sábio (século XI), a cidade viveu um auge, com leis escritas, livros e a catedral de Santa Sofia, em Kiev, hoje capital da Ucrânia.","jN40r4EWqDc","Como surgiu a Rússia (parte 1)"],
+["O batismo de 988","креще́ние","Chersonesos ruins.jpg","O príncipe Vladímir adotou o cristianismo de tradição bizantina por volta de 988. A escolha trouxe a escrita em eslavo eclesiástico, a arte dos ícones e a arquitetura com cúpulas.¦Segundo a tradição, Vladímir foi batizado em Quersoneso, na Crimeia, cujas ruínas aparecem na foto."],
+["Nóvgorod, a cidade mercadora","Но́вгород","Saint Sophia Cathedral in Novgorod.jpg","Nóvgorod enriqueceu com o comércio de peles, cera e mel e ligou-se à Liga Hanseática. Tinha uma assembleia, a вече, e escolhia seus príncipes.¦Arqueólogos acharam ali cartas escritas em casca de bétula, que mostram que muita gente comum sabia escrever.","BYBF-MjyuQE","Da fundação à dinastia Románov"],
+["O domínio mongol","и́го","Golden Horde flag 1339.svg","Entre 1237 e 1240, os exércitos mongóis conquistaram quase todas as terras da Rus'. Os príncipes passaram a pagar tributo à Horda de Ouro e a depender de sua autorização para governar.¦Em 1380, a batalha de Kulikovo foi uma vitória simbólica; o domínio só terminou em 1480. A imagem é uma representação histórica da bandeira da Horda."],
+["A ascensão de Moscou","Москва́","Moscow Kremlin (8281675670).jpg","Moscou aparece nas crônicas em 1147. Cobrando tributos para os mongóis e anexando vizinhos, seus príncipes ganharam força.¦Ivan III (1462–1505) incorporou Nóvgorod, encerrou o tributo e reformou o Kremlin com arquitetos italianos. Ganhou corpo a ideia de Moscou como a “Terceira Roma”."],
+["Ivan, o Terrível","Ива́н Гро́зный","00 0568 Saint Basil's Cathedral - Moscow.jpg","Em 1547, Ivan IV foi o primeiro a ser coroado tsar. Conquistou Kazan e Astrakhan e iniciou a expansão para a Sibéria.¦Seu reinado também teve a oprítchnina, um período de terror contra a nobreza e cidades inteiras. A catedral de São Basílio celebra a tomada de Kazan.","w0Wmc8C0Eq0","De Rúrik à Revolução (documentário em inglês)"],
+["O Tempo das Perturbações","Сму́та","Памятник гражданину Минину и князю Пожарскому.jpg","Entre 1598 e 1613, houve fome, falsos herdeiros do trono e invasão polonesa.¦Um exército popular liderado pelo comerciante Mínin e pelo príncipe Pojárski libertou Moscou em 1612. Os dois têm um monumento na Praça Vermelha."],
+["Os Románov","Рома́новы","Kostroma. Ipatiev Monastery P7150308 2350.jpg","Em 1613, o jovem Mikhail Románov foi escolhido tsar, começando uma dinastia de cerca de 300 anos. Ele estava no mosteiro Ipátiev, em Kostromá, quando recebeu o convite.¦No século XVII, o Estado avançou pela Sibéria até o Pacífico, e a servidão dos camponeses foi reforçada por lei.","2E60SvoDx3s","Breve história, do medievo até hoje"],
+["Pedro, o Grande","Пётр Пе́рвый","00 4645 Sankt Petersburg - Haseninsel.jpg","Pedro I (reinado de 1682 a 1725) modernizou o exército, criou a marinha e impôs costumes europeus, até taxando barbas.¦Em 1703, fundou São Petersburgo a partir da fortaleza de Pedro e Paulo, na foto, construída a um custo humano altíssimo. Em 1721, tornou-se imperador."],
+["Catarina, a Grande","Екатери́на","RUS-2016-Aerial-SPB-Winter Palace (crop).jpg","Catarina II (1762–1796) ampliou o império, incluindo a Crimeia e parte da Polônia, e incentivou artes e escolas. Sua coleção deu origem ao Hermitage.¦As ideias iluministas conviviam com a servidão; a revolta de Pugatchóv foi esmagada. O Palácio de Inverno, na foto, era a residência imperial.","NKpXxVwsqso","A expansão do Império Russo (parte 2)"],
+["1812: Napoleão","Оте́чественная война́","Moskovskie Vorota SPB.jpg","Em 1812, Napoleão invadiu a Rússia. Houve a batalha de Borodinó, a ocupação e o incêndio de Moscou e uma retirada desastrosa no frio.¦A vitória levou tropas russas até Paris e inspirou Guerra e Paz. O país ergueu arcos e portões comemorativos.","fS2VxJxG_ZM","Como a Rússia virou o maior país do mundo (BBC News Brasil)"],
+["Os dezembristas","декабри́сты","St. Isaac's Cathedral and Senate Square.jpg","Em dezembro de 1825, oficiais nobres se reuniram na Praça do Senado pedindo mudanças, como constituição e fim da servidão.¦A revolta foi reprimida: cinco líderes foram executados e muitos exilados na Sibéria, onde várias esposas os acompanharam."],
+["O fim da servidão","крестья́не","Russia-Suzdal-MWAPL-House of Poor Peasant-1.jpg","Em 1861, Alexandre II libertou dezenas de milhões de servos. A terra, porém, teve de ser paga em prestações, e a pobreza continuou.¦O czar fez outras reformas na Justiça e no ensino e foi morto num atentado em 1881. A foto mostra uma изба, casa camponesa de madeira, em museu."],
+["Trilhos e indústria","желе́зная доро́га","Ярославский вокзал (20220720135756).jpg","No fim do século XIX, fábricas e ferrovias cresceram depressa. A Transiberiana começou em 1891 e ligou Moscou a Vladivostok.¦Surgiu uma classe operária urbana, com jornadas duras, e circularam ideias socialistas. A estação Iaroslávski, na foto, é o ponto de partida em Moscou."],
+["A revolução de 1905","пе́рвая револю́ция","RUS-2016-Aerial-SPB-Tauride Palace (crop).jpg","Em janeiro de 1905, tropas atiraram numa manifestação pacífica: o Domingo Sangrento. Vieram greves, motins e a derrota na guerra contra o Japão.¦Nicolau II aceitou criar um parlamento, a Duma, que se reuniu no Palácio de Táurida, mas manteve muito poder.","L9FW847WjjY","Do czar a Lênin"],
+["1917","револю́ция","Крейсер 1-го ранга Балтийского флота «Аврора» в Петербурге 2022 04.jpg","Esgotado pela Primeira Guerra, o país viu o czar abdicar em fevereiro (março no nosso calendário). Um governo provisório dividiu o poder com os sovietes.¦Em outubro (novembro), os bolcheviques de Lênin tomaram o poder. Um tiro do cruzador Aurora, na foto, virou símbolo do assalto ao Palácio de Inverno.","9UWhEjeQs40","Revolução Russa explicada (Débora Aladim)"],
+["Guerra civil e URSS","СССР","Coat of arms of the Soviet Union (1956–1991).svg","De 1918 ao início dos anos 1920, Vermelhos e Brancos travaram uma guerra civil, com intervenção estrangeira, terror e fome. A família imperial foi executada em 1918.¦Em 1922, nasceu a União das Repúblicas Socialistas Soviéticas. Lênin morreu em 1924."],
+["A era Stálin","репре́ссии","Gulag Location Map.svg","Stálin impôs a coletivização do campo e a industrialização acelerada. A fome de 1932–33 matou milhões, sobretudo na Ucrânia (o Holodomor) e no Cazaquistão.¦No Grande Terror, centenas de milhares foram fuzilados e milhões passaram pelos campos do Gulag, indicados no mapa."],
+["A Grande Guerra Patriótica","Побе́да","Волгоград - Мамаев курган - 6300 х 900.jpg","Em 1939, a URSS assinou um pacto com a Alemanha nazista e ocupou territórios vizinhos. Em junho de 1941, a Alemanha a invadiu.¦O cerco de Leningrado e a batalha de Stalingrado marcaram o conflito. Cerca de 27 milhões de soviéticos morreram. O 9 de maio é o Dia da Vitória. Na foto, o memorial de Mamáiev Kurgan."],
+["Guerra Fria e corrida espacial","ко́смос","Покорителям космоса.jpg","Depois de 1945, a URSS e os EUA disputaram influência, armas e tecnologia. Sputnik e Gagárin foram triunfos soviéticos.¦Com Khruschóv houve o “degelo”, a crítica a Stálin e mais abertura cultural, mas também a repressão na Hungria e a crise dos mísseis de 1962. A foto é o monumento aos conquistadores do cosmos."],
+["Os anos Brejnev","засто́й","Останкинская башня вечером.jpg","De 1964 a 1982, houve estabilidade, moradia e TV para muita gente, mas também estagnação econômica, filas e censura.¦Em 1968, tropas do Pacto de Varsóvia invadiram a Tchecoslováquia; em 1979, a URSS entrou no Afeganistão. A torre de Ostánkino, de 1967, é símbolo da época."],
+["Perestroika e 1991","перестро́йка","Дом Правительства Российской Федерации ночью.JPG","Gorbatchóv lançou a перестройка (reestruturação) e a гласность (transparência). Caiu o Muro de Berlim e as repúblicas pediram independência.¦Em agosto de 1991, um golpe fracassou diante da Casa Branca russa, na foto. Em dezembro, a URSS acabou."],
+["A Rússia de hoje","сего́дня","MIBC in November 23.jpg (cropped).jpg","Os anos 1990, com Iéltsin, tiveram crise, privatizações e guerra na Chechênia. Putin chegou ao poder em 1999–2000; a economia cresceu nos anos 2000 e o poder se concentrou.¦Em 2014, a Rússia anexou a Crimeia e, em 2022, iniciou a invasão em larga escala da Ucrânia, com enorme perda de vidas, sanções e repressão a críticos.","pBJpDpMqigw","Revisão: 1500 anos em 27 minutos (em inglês)"]];
+
+// lugares: mesma ordem de PL → [arquivo, texto]
+const LUGARES={
+"Praça Vermelha e Kremlin":["RedSquare (pixinn.net).jpg","O nome Красная vem de um sentido antigo de “bela”. Num lado fica o Kremlin, fortaleza de muralhas vermelhas com catedrais e a sede do poder; no outro, a loja GUM.¦São Basílio, com cúpulas coloridas, é na verdade um conjunto de capelas. Reserve meio dia e compre os ingressos do Kremlin com antecedência."],
+"Peterhof":["RUS-2016-Aerial-SPB-Peterhof Palace.jpg","Residência imperial à beira do Golfo da Finlândia, iniciada por Pedro, o Grande. A Grande Cascata funciona por gravidade, sem bombas.¦As fontes operam na estação quente, mais ou menos de maio a setembro."],
+"Hermitage":["5174-3. St. Petersburg. Greater Hermitage.jpg","O museu ocupa o Palácio de Inverno e prédios vizinhos, com milhões de itens: Leonardo, Rembrandt, Matisse e salas imperiais.¦Não dá para ver tudo num dia: escolha duas ou três alas."],
+"Teatro Bolshói":["Moscow-Bolshoi-Theare-1.jpg","Большой quer dizer “grande”. O prédio atual, com colunas e a carruagem de Apolo, é do século XIX e passou por longa restauração.¦Ver um balé ou ópera ali pede compra antecipada."],
+"Centro de São Petersburgo":["Spb 06-2017 img20 StMichael Castle (cropped).jpg","Planejada como janela para a Europa, a cidade tem canais, centenas de pontes e a avenida Niévski.¦Em junho, nas noites brancas, quase não escurece, e as pontes do rio Nevá se abrem de madrugada para os navios."],
+"Sochi":["RosaSki3.jpg","Balneário no mar Negro que sediou os Jogos de Inverno de 2014. Dá para ir da praia às montanhas do Cáucaso.¦A foto é da estação de esqui Rosa Khutor."],
+"Lago Baikal":["Baikal.A2001296.0420.250m-NASA.jpg","O Baikal é o lago mais profundo do mundo (mais de 1.600 m) e guarda cerca de um quinto da água doce líquida de superfície do planeta.¦Lá vive a нерпа, uma foca de água doce. No inverno, o gelo fica transparente. A imagem é de satélite da NASA."],
+"Vladivostok":["Золотой мост, июль 2013.jpg","Porto do Pacífico, a mais de 9 mil km de trem de Moscou. A cidade é cheia de morros, baías e pontes, como a ponte Zolotói, na foto.¦Influências asiáticas aparecem na comida, com muitos frutos do mar."],
+"Kremlin de Kazan":["Kazan Kremlin Qolsharif Mosque 08-2016 img1.jpg","Kazan é a capital do Tartaristão, onde se fala russo e tártaro. Dentro do Kremlin convivem a mesquita Kul Sharif (na foto) e a catedral da Anunciação.¦Prove чак-чак, doce de massa frita com mel."],
+"Níjni Nóvgorod":["NN-16-05-2022 15.jpg","Cidade grande no encontro dos rios Oká e Volga, com um kremlin de muralhas subindo a colina.¦Na época soviética chamava-se Górki, em homenagem ao escritor, e foi fechada a estrangeiros."],
+"Anel de Ouro":["Собор Рождества Пресвятой Богородицы (1528-1530).jpg","É um roteiro de cidades antigas a nordeste de Moscou: Súzdal, Vladímir, Sérguiev Possad, Iaroslavl e outras.¦Em Súzdal (na foto, a catedral da Natividade), há mosteiros, casas de madeira e ritmo de interior."],
+"Kamchatka":["Ključevskaja za východu slunce.jpg","Península do extremo leste com vulcões ativos, gêiseres e muitos ursos. O vulcão Kliutchevskói, na foto, é o mais alto da região.¦Não há estrada até o resto do país: chega-se de avião."],
+"Montanhas do Altai":["Berg Belucha.jpg","Na fronteira com Cazaquistão, China e Mongólia. O monte Belukha, na foto, é o ponto mais alto da Sibéria.¦Rios turquesa, vales e tradições dos povos locais. Melhor época: verão."],
+"Ilhas Solovétski":["Solovki3.JPG","Arquipélago no mar Branco, com um mosteiro-fortaleza fundado no século XV.¦Nos anos 1920 e 1930, abrigou um dos primeiros campos de prisioneiros soviéticos. É um lugar de beleza e memória."],
+"Carélia e Ruskeala":["Ruskeala6.jpg","Ruskeala é uma antiga pedreira de mármore inundada, com paredões claros e água verde.¦A Carélia, vizinha da Finlândia, tem milhares de lagos e a epopeia Kalevala ligada à cultura local."],
+"Velíki Nóvgorod":["Novgorod - View on Yuriev Monastery from Volkhov 02.jpg","Uma das cidades mais antigas do país, com um kremlin de tijolo e muitas igrejas medievais, protegidas pela UNESCO.¦Na foto, o mosteiro Iúriev, à beira do rio Vólkhov."],
+"Daguestão e Derbent":["Dagestan naryn-kala.jpg","Derbent, no mar Cáspio, é das cidades mais antigas da Rússia; a fortaleza Narýn-Kalá guardava a passagem entre montanha e mar.¦A região reúne dezenas de povos e línguas. Verifique a situação de segurança antes de ir."],
+"Iaroslavl":["Church in Yaroslavl in the Morning.jpg","Cidade do Anel de Ouro à beira do Volga, com mais de mil anos e igrejas de afrescos coloridos.¦O centro histórico é Patrimônio Mundial da UNESCO."],
+"Istmo da Curlândia":["Pilkosios kopos1.jpg","Faixa estreita de areia, com quase 100 km, dividida entre a Rússia e a Lituânia. Tem dunas enormes e florestas com troncos retorcidos.¦É Patrimônio Mundial da UNESCO."],
+"Kaliningrado":["Kaliningrad 05-2017 img04 Kant Island.jpg","Antiga Königsberg, cidade do filósofo Kant, separada do resto da Rússia por outros países.¦Na foto, a catedral na ilha onde está o túmulo de Kant."],
+"Ilha Olkhon":["Olkhon Island, Panoramic view, Lake Baikal, Russia.jpg","A maior ilha do Baikal, sagrada para os buriates, povo de tradição xamânica e budista.¦A rocha Chamanka, em Khujir, é o cartão-postal."],
+"Dargavs":["Dargavs2.jpg","Na Ossétia do Norte, casinhas de pedra numa encosta formam uma antiga necrópole. É um lugar de sepultamento: visite com respeito."],
+"Kizhi":["Kizhi churches.jpg","Ilha-museu no lago Onega. A igreja da Transfiguração, de madeira, tem 22 cúpulas e é do início do século XVIII."],
+"Pilares do Lena":["Ленские столбы 2015 (070).JPG","Colunas de rocha que se estendem por quilômetros à beira do rio Lena, na Iacútia. Chega-se geralmente de barco, no verão."]};
+
+// gramática: uma explicação antes dos exercícios (texto, depois exemplos "ru=pt")
+const GRAM={
+a1:["Como ler","Cada letra costuma ter um som previsível, mas a sílaba tônica muda tudo: o О átono soa como “a”. Por isso молоко́ soa “malakó”. O sinal ь suaviza a consoante anterior.","Ма́ма=Mamãe;молоко́=leite;мать=mãe"],
+a2:["Apresentar-se","No presente, o verbo “ser” não aparece: Я студе́нт = eu sou estudante. Para o nome, diz-se Меня́ зову́т… (me chamam). Ты é informal; вы é formal ou plural.","Меня́ зову́т А́нна=Meu nome é Anna;Я из Брази́лии=Sou do Brasil"],
+a3:["O presente","Muitos verbos em -ать seguem: я -ю, ты -ешь, он -ет, мы -ем, вы -ете, они́ -ют. Verbos como говори́ть usam -ю, -ишь, -ит, -им, -ите, -ят.","Я рабо́таю=Eu trabalho;Ты говори́шь=Você fala"],
+a4:["Pedir no café","Para pedir, use Мо́жно…? (pode ser…?). Substantivos femininos em -а mudam para -у quando são o objeto: вода́ → во́ду.","Мо́жно во́ду?=Pode ser uma água?;Счёт, пожа́луйста=A conta, por favor"],
+d1:["Família e posse","“Ter” se diz У меня́ есть… (junto a mim há). Мой, моя́, моё, мои́ concordam com o que se possui.","У меня́ есть брат=Tenho um irmão;Э́то моя́ сестра́=Esta é minha irmã"],
+d2:["Contar","Depois de 1 usa-se a forma básica (1 час); de 2 a 4, outra (2 часа́); de 5 a 20, outra (5 часо́в). O último algarismo manda, menos de 11 a 14.","оди́н рубль=1 rublo;два рубля́=2 rublos;пять рубле́й=5 rublos"],
+d3:["Onde e para onde","Где pergunta o lugar (Я в па́рке). Куда́ pergunta o destino (Я иду́ в парк). На é usado com ruas, praças e eventos.","Где метро́?=Onde é o metrô?;Напра́во, нале́во, пря́мо=direita, esquerda, em frente"],
+d4:["Preços","Ско́лько сто́ит? pergunta o preço; no plural, Ско́лько сто́ят? Para “quero”: я хочу́.","Ско́лько э́то сто́ит?=Quanto custa isto?;Э́то до́рого=Isto é caro"],
+b1:["O passado","Tira-se -ть e acrescenta-se -л (ele), -ла (ela), -ло (neutro) ou -ли (plural). Quem fala define a forma.","Я был=eu estive (homem);Я была́=eu estive (mulher);Мы чита́ли=nós lemos"],
+b2:["Verbos de movimento","Идти́ é ir a pé agora, numa direção; ходи́ть é ir habitualmente. Е́хать e е́здить fazem o mesmo para veículos.","Я иду́ домо́й=Estou indo para casa;Я е́зжу на метро́=Ando de metrô (hábito)"],
+e1:["Gostar","Мне нра́вится = me agrada; o que agrada é o sujeito. No plural, нра́вятся. Люби́ть é mais forte.","Мне нра́вится суп=Gosto da sopa;Я люблю́ чай=Amo chá"],
+e2:["O futuro","Imperfectivo: бу́ду + infinitivo (processo ou hábito). Perfectivo: o verbo conjugado já indica futuro, com resultado.","Я бу́ду чита́ть=Vou ficar lendo;Я прочита́ю=Vou ler até o fim"],
+b3:["Opinar","Use Я ду́маю, что… ou По-мо́ему… A vírgula antes de что é obrigatória.","По-мо́ему, э́то интере́сно=Para mim, isso é interessante;Я согла́сна=Concordo (mulher)"],
+b4:["Os seis casos","A terminação mostra a função: nominativo (quem), genitivo (de), dativo (para), acusativo (objeto), instrumental (com) e preposicional (em, sobre).","кни́га бра́та=o livro do irmão;дать дру́гу=dar ao amigo;с молоко́м=com leite"],
+f1:["Sensações","Estados usam o dativo: Мне хо́лодно. Para dor: У меня́ боли́т…","Мне пло́хо=Estou mal;У меня́ боли́т голова́=Estou com dor de cabeça"],
+f2:["Precisar e poder","Мне ну́жно = preciso; мо́жно = é permitido; нельзя́ = não pode. Depois vem o infinitivo.","Мне ну́жно купи́ть биле́т=Preciso comprar a passagem;Здесь нельзя́ кури́ть=Aqui não pode fumar"],
+c1:["E-mails e reuniões","Comece com Уважа́емый / Уважа́емая + nome e patronímico. Feche com С уваже́нием. Pedidos: Не могли́ бы вы…?","Не могли́ бы вы присла́ть отчёт?=Poderia enviar o relatório?"],
+c2:["Aspecto verbal","Quase todo verbo forma um par: imperfectivo (processo, repetição) e perfectivo (ação concluída, única).","де́лать / сде́лать=fazer;писа́ть / написа́ть=escrever;говори́ть / сказа́ть=falar / dizer"],
+g1:["Falar da carreira","Profissão após рабо́тать vai no instrumental: рабо́таю инжене́ром. Experiência: о́пыт рабо́ты.","Я рабо́таю в отде́ле обуче́ния=Trabalho na área de treinamento"],
+g2:["Condicional","Verbo no passado + бы. Vale para qualquer tempo, pelo contexto.","Е́сли бы у меня́ бы́ло вре́мя, я бы пое́хала=Se eu tivesse tempo, iria"],
+c3:["De onde vem o russo","É uma língua eslava oriental, parente próxima do ucraniano e do bielorrusso. Recebeu muito do eslavo eclesiástico e, depois, do francês, alemão e inglês.","го́род / град=cidade (forma russa / eclesiástica)"],
+c4:["Linguagem de notícia","Manchetes usam frases curtas e muito passado. “Segundo fulano” se diz по слова́м ou по да́нным.","По да́нным аге́нтства=Segundo a agência;Как сообща́ет…=Conforme informa…"],
+h1:["Ler literatura","Comece pelo que já conhece. Procure os verbos, depois quem faz a ação. Particípios (чита́ющий, прочи́танный) equivalem a orações com “que”.","челове́к, чита́ющий кни́гу=a pessoa que lê um livro"],
+h2:["Discurso indireto","Mantém-se o tempo da fala original. Para pergunta de sim ou não, use ли.","Она́ сказа́ла, что придёт=Ela disse que viria;Он спроси́л, зна́ю ли я=Ele perguntou se eu sabia"]};
+const VID_EXTRA=[...CULTURA,...HISTORIA].map(x=>x[4]).filter(Boolean);
+const COM="https://commons.wikimedia.org/wiki/";
+const foto=(f,alt)=>!f?"":`<figure class="foto"><img loading="lazy" src="${COM}Special:FilePath/${encodeURIComponent(f)}?width=800" alt="${esc(alt)}" onerror="this.parentNode.hidden=true"><figcaption><a href="${COM}File:${encodeURIComponent(f)}" target="_blank" rel="noopener">Wikimedia Commons: autor e licença</a></figcaption></figure>`;
+const texto=t=>t.split("¦").map(p=>`<p>${p}</p>`).join("");
+const artigo=(x,key,tarefa)=>`<article class="card artigo" style="margin-bottom:16px"><h3>${x[0]}</h3><div class="row"><b>${x[1]}</b>${sb(x[1])}</div>${foto(x[2],x[0])}${texto(x[3])}${x[4]?`<h4>▶ ${x[5]}</h4>${vid(x[4])}`:""}<div class="task">${tarefa}${note(key,"Escreva aqui...")}</div></article>`;
+const base=views.licao;
+views.licao=id=>{let h=base(id);const w=IDS.indexOf(id);
+ const corpo=a=>h.replace(/(<div class="row" style="margin-bottom:16px">[\s\S]*?<\/div>)[\s\S]*(<div class="row">(?:<button data-lesson|<button class="primary" data-exam)[\s\S]*)$/,(m,tabs,nav)=>tabs+a+nav);
+ if(wt==="cultura")return corpo(artigo(CULTURA[w],"cult"+w,"<b>Agora é com você:</b> escreva uma frase em russo usando a palavra-chave."));
+ if(wt==="historia")return corpo(artigo(HISTORIA[w],"hist"+w,"<b>Para fixar:</b> resuma este capítulo com suas palavras em 2 frases."));
+ if(wt==="turismo"){const p=PL[w],l=LUGARES[p[0]];return corpo(`<article class="card artigo" style="margin-bottom:16px"><span class="tag">${p[4]}</span><h3>${p[0]}</h3><div class="row"><b>${p[1]}</b>${sb(p[1])}</div>${foto(l[0],p[0])}<p><b>${p[2]}</b></p>${texto(l[1])}${p[3]?`<h4>▶ Veja o lugar</h4>${vid(p[3])}`:""}<div class="task"><b>Я хочу́ побыва́ть там, потому́ что…</b> (quero conhecer porque…)${note("trip"+w,"Complete em russo...")}</div><p><small>Antes de uma viagem real, confira os alertas do Itamaraty: há guerra em curso e regiões com risco.</small></p></article>`)}
+ if(wt==="licao"){const g=GRAM[id];const card=`<div class="card artigo" style="margin-bottom:16px"><span class="tag">Entenda antes de praticar</span><h3>${g[0]}</h3><p>${g[1]}</p>${g[2].split(";").map(e=>{const [r,p]=e.split("=");return `<div class="row">${sb(r)}<span><b>${r}</b><br>${p}</span></div>`}).join("")}</div>`;
+  return h.replace(/(<div class="row" style="margin-bottom:16px">[\s\S]*?<\/div>)/,(m)=>m+card)}
+ return h};
+// ===== EXPLORAR O ALFABETO (semana 1) =====
+// letra | nome em russo | som para brasileiro | palavra | tradução | pronúncia | grupo
+const ABC=`Аа|а|"a" de casa|а́рбуз|melancia|ar-BUS|0
+Бб|бэ|"b" de bola|брат|irmão|brat|2
+Вв|вэ|"v" de vaca|вода́|água|va-DÁ|1
+Гг|гэ|"g" de gato|го́род|cidade|GÔ-rat|2
+Дд|дэ|"d" de dado (sem virar "dj")|дом|casa|dom|2
+Ее|е|"ie"; quando átono, perto de "i"|ель|abeto|iel|1
+Ёё|ё|"io"; é sempre a sílaba forte|ёж|ouriço|iosh|2
+Жж|жэ|"j" de janela, mais duro|жук|besouro|juk|2
+Зз|зэ|"z" de zebra|зима́|inverno|zi-MÁ|2
+Ии|и|"i" de ilha|игра́|jogo|i-GRÁ|2
+Йй|и кра́ткое|"i" curto, como em "pai"|йо́гурт|iogurte|IÔ-gurt|2
+Кк|ка|"c" de casa|кот|gato|kot|0
+Лл|эль|"l"; antes de а, о, у é "cheio", com a língua recuada|ла́мпа|lâmpada|LÁM-pa|2
+Мм|эм|"m" de mala|ма́ма|mamãe|MÁ-ma|0
+Нн|эн|"n" de nada|нос|nariz|nos|1
+Оо|о|"ó" quando forte; "a" quando fraco|окно́|janela|ak-NÔ|0
+Пп|пэ|"p" de pato|парк|parque|park|2
+Рр|эр|"r" vibrante, como em "caro"|ры́ба|peixe|RY-ba|1
+Сс|эс|"s" de sapo|сок|suco|sok|1
+Тт|тэ|"t" de tatu (sem virar "tch")|торт|bolo|tort|0
+Уу|у|"u" de uva|у́тро|manhã|Ú-tra|1
+Фф|эф|"f" de faca|фо́то|foto|FÔ-ta|2
+Хх|ха|"rr" aspirado, como em "carro" no Rio|хлеб|pão|khliep|1
+Цц|цэ|"ts", como em "pizza"|центр|centro|tsentr|2
+Чч|че|"tch" de tchau|чай|chá|tchai|2
+Шш|ша|"ch" de chave, duro|шко́ла|escola|CHKÔ-la|2
+Щщ|ща|"ch" longo e suave|щи|sopa de repolho|schi|2
+Ъъ|твёрдый знак|sem som: separa a consoante da vogal seguinte|объе́кт|objeto|ab-IÊKT|3
+Ыы|ы|entre "i" e "u": diga "i" com a língua para trás|сыр|queijo|syr|3
+Ьь|мя́гкий знак|sem som: suaviza a consoante anterior|мать|mãe|mat'|3
+Ээ|э|"é" de pé|э́хо|eco|É-kha|2
+Юю|ю|"iu"|юг|sul|iuk|2
+Яя|я|"ia"|я́блоко|maçã|IÁ-bla-ka|2`.split("\n").map(l=>l.split("|"));
+const GRUPOS=["Amigas: parecem e soam como as nossas","Falsas amigas: parecem, mas soam diferente","Letras novas","Especiais: sinais e o famoso Ы"];
+let letra=0,alvo=null;
+const ficha=()=>{const a=ABC[letra];return `<div class="abc-big">${a[0]}</div><p><b>Nome:</b> ${a[1]} · <b>Som:</b> ${a[2]}</p><p><b>${a[3]}</b> = ${a[4]} <i>(${a[5]})</i></p><div class="row">${sb(a[1],"🔊 Nome")}${sb(a[3],"🔊 Palavra")}${sb(a[3],"🐢 Devagar",.55)}</div><div class="row"><button data-abc="${(letra+32)%33}">← Anterior</button><button data-abc="${(letra+1)%33}">Próxima →</button></div>`};
+const alfabeto=()=>`<div class="card artigo" style="margin-bottom:16px"><span class="tag">Comece por aqui</span><h3>As 33 letras do russo</h3><p>Toque numa letra, ouça e repita em voz alta. O áudio usa a voz do seu aparelho.</p><div id="ficha" aria-live="polite">${ficha()}</div></div>
+${GRUPOS.map((g,i)=>`<div class="card" style="margin-bottom:16px"><h3>${g}</h3><div class="abc">${ABC.map((a,k)=>a[6]==i?`<button data-abc="${k}">${a[0]}</button>`:"").join("")}</div></div>`).join("")}
+<div class="card" style="margin-bottom:16px"><h3>Jogo: qual letra começa a palavra?</h3><p>Ouça a palavra e toque na letra inicial.</p><button data-jogo>▶ Tocar palavra</button><div id="opcoes" class="abc"></div><div class="fb" id="jfb" aria-live="polite"></div></div>`;
+const antesABC=views.licao;
+views.licao=id=>{let h=antesABC(id);if(id!=="a1")return h;
+ const botao=`<button data-wt="abc" class="${wt==="abc"?"primary":""}">🔤 Alfabeto</button>`;
+ h=h.replace('<button data-wt="licao"',botao+'<button data-wt="licao"');
+ if(wt!=="abc")return h;
+ return h.replace(/(<div class="row" style="margin-bottom:16px">[\s\S]*?<\/div>)[\s\S]*(<div class="row">(?:<button data-lesson|<button class="primary" data-exam)[\s\S]*)$/,(m,t,n)=>t+alfabeto()+n)};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.abc!==undefined){letra=+d.abc;$("#ficha").innerHTML=ficha();say(ABC[letra][3]);if(b.closest(".abc"))$("#ficha").scrollIntoView({block:"center"})}
+ else if(d.jogo!==undefined){const ok=ABC.map((a,k)=>k).filter(k=>ABC[k][6]!=="3"),pick=shuf(ok).slice(0,4);alvo=pick[0];$("#jfb").textContent="";$("#opcoes").innerHTML=shuf(pick).map(k=>`<button data-chute="${k}">${ABC[k][0]}</button>`).join("");say(ABC[alvo][3])}
+ else if(d.chute!==undefined&&alvo!==null){const f=$("#jfb"),c=+d.chute===alvo;f.className="fb "+(c?"ok":"no");f.textContent=c?`Отли́чно! ${ABC[alvo][3]} = ${ABC[alvo][4]}`:"Ещё раз! Ouça de novo."}});
 go("inicio");
 </script>
 </body>
