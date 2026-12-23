@@ -788,7 +788,7 @@ const capa0=capa;capa=()=>{capa0();const d=$("#porta .dentro");
 function enfeita(){
  document.querySelectorAll("#app textarea[data-note]:not([data-ok])").forEach(t=>{t.dataset.ok=1;t.insertAdjacentHTML("afterend",`<div class="row"><button data-salvar>Salvar resposta</button></div><div class="fb" aria-live="polite"></div>`)});
  const f=$("#app .flip:not([data-ok])");if(f){f.dataset.ok=1;f.insertAdjacentHTML("beforebegin","<p>Toque no cartão para ver a tradução.</p>")}
- if($("#app .abc")&&!$("#irlicao"))$("#app").insertAdjacentHTML("beforeend",`<div class="row" id="irlicao"><button class="primary" data-wt="licao">Ir para a lição →</button></div>`)}
+}
 document.head.insertAdjacentHTML("beforeend","<style>#porta button[hidden]{display:none!important}</style>");
 new MutationObserver(ms=>{enfeita();for(const m of ms){if(m.type==="characterData")converte(m.target);else m.addedNodes.forEach(converte)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
@@ -821,6 +821,37 @@ addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  else if(b.dataset.rever!==undefined){revendo=true;quadro=0;abertura()}});
 {const v=views.progresso;views.progresso=views.trilhas=a=>v(a)+`<div class="row"><button data-rever>Rever a história do pássaro</button></div>`}
 if($("#porta [data-continuar]"))capa();
+
+// ===== SEMANA EM 5 DIAS: conhecer, entender, ouvir, produzir, viver a Rússia =====
+const FOCOS=["Conhecer","Entender","Ouvir","Produzir","Viver a Rússia"];
+let tema="cultura";
+const porAbas=views.licao;
+views.licao=id=>{
+ if(id!==wid){wid=id;const k=[0,1,2,3,4].find(i=>!P.days[id+i]);wt="d"+((k===undefined?0:k)+1)}
+ if(!/^(d[1-5]|extras)$/.test(wt))wt="d1";
+ const atual=wt,w=IDS.indexOf(id);
+ // aproveita o conteúdo que cada aba já montava
+ const monta=aba=>{wt=aba;const t=document.createElement("template");t.innerHTML=porAbas(id);wt=atual;const c=[...t.content.children],i=c.findIndex(e=>e.matches("div.row"));
+  return{topo:c.slice(0,i),meio:c.slice(i+1,-1),nav:c[c.length-1]}};
+ const html=l=>l.map(e=>e.outerHTML).join("");
+ const lic=monta("licao"),cards=lic.meio.flatMap(e=>e.matches(".card")?[e]:[...e.querySelectorAll(".card")]);
+ const passo=n=>{const c=cards.find(e=>((e.querySelector("h3")||{}).textContent||"").startsWith(n+"."));if(!c)return"";const x=c.cloneNode(true),h=x.querySelector("h3");h.textContent=h.textContent.replace(/^\d\.\s*/,"");return x.outerHTML};
+ const gram=cards.find(e=>e.matches(".artigo"));
+ const corpo=a=>html(monta(a).meio.filter(e=>!e.querySelector("[data-lesson]")));
+ const d=atual==="extras"?0:+atual[1];
+ let body="";
+ if(d===1)body=(id==="a1"?corpo("abc"):"")+passo(1)+`<div class="card" style="margin-bottom:16px"><h3>Flashcards</h3>${corpo("cartas").replace(/data-wt="cartas"/g,'data-wt="d1"')}</div>`;
+ if(d===2)body=(gram?gram.outerHTML:"")+passo(3);
+ if(d===3)body=passo(4)+passo(2);
+ if(d===4)body=passo(5)+passo(6);
+ if(d===5)body=`<p>Escolha um tema e depois faça a missão.</p><div class="row" style="margin-bottom:16px">${[["cultura","Cultura"],["historia","História"],["turismo","Lugares"]].map(([k,n])=>`<button data-tema="${k}" class="${tema===k?"primary":""}">${n}</button>`).join("")}</div>`+corpo(tema)+passo(7);
+ if(!d)body=`<p>Opcional: faça quando quiser. Não conta para o progresso.</p>`+corpo("musica")+corpo("cinema")+(w>=16?corpo("noticias"):"");
+ const abas=`<div class="row dias" style="margin-bottom:16px">${FOCOS.map((f,i)=>`<button data-wt="d${i+1}" class="${d===i+1?"primary":""}" aria-label="Dia ${i+1}: ${f}">${P.days[id+i]?"✓":""} Dia ${i+1}</button>`).join("")}<button data-wt="extras" class="${d?"":"primary"}">Extras</button></div>`;
+ const fim=!d?"":`<div class="card" style="margin-bottom:16px"><button data-day="${id+(d-1)}" aria-pressed="${!!P.days[id+(d-1)]}" class="${P.days[id+(d-1)]?"":"primary"}">${P.days[id+(d-1)]?`✓ Dia ${d} concluído (tocar desfaz)`:`Concluir o dia ${d}`}</button>${P.days[id+(d-1)]&&d<5?` <button class="primary" data-wt="d${d+1}" data-topo>Ir para o dia ${d+1} →</button>`:""}</div>`;
+ return html(lic.topo)+abas+(d?`<h3>Dia ${d} · ${FOCOS[d-1]}</h3>`:"")+body+fim+lic.nav.outerHTML};
+addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tema){tema=b.dataset.tema;go("licao",wid,true)}
+ else if(b.dataset.topo!==undefined||/^d[1-5]$|^extras$/.test(b.dataset.wt||"")&&!b.closest(".card"))$("#app h2").scrollIntoView()});
 </script>
 </body>
 </html>
