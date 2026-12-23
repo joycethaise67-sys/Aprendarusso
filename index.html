@@ -229,7 +229,7 @@ N("g2",2,"Hipóteses","Е́сли бы…","fhRz-UQvhkQ","бы=partícula do con
 N("h1",2,"Cultura e literatura","Культу́ра","aJ1cvhj2MX0","произведе́ние=obra=pra-iz-vi-DIÊ-ni-ie;писа́тель=escritor=pi-SSA-til;геро́й=personagem, herói=gui-RÓI;смысл=sentido=smysl;кото́рый=que, o qual=ka-TÔ-ryi;впечатле́ние=impressão=fpi-tchat-LIÊ-ni-ie",
 "<b>Кото́рый</b> concorda com o antecedente, e o caso vem da função na oração: <b>кни́га, кото́рую я чита́ю</b>.",["«O livro que li»:|кни́га, кото́рую я прочита́ла|кни́га, кото́рый я прочита́ла|кни́га, кото́рая я прочита́ла","Смысл é:|sentido|resumo|capítulo"],["Э́то фильм, ___ мне понра́вился.|который","Кни́га произвела́ на меня́ большо́е ___.|впечатление"],["Гла́вный геро́й — челове́к, кото́рый и́щет смысл.|O protagonista é alguém que busca sentido."],["Escreva: «Este é o livro que eu li.» (fem.)","это книга которую я прочитала","это книга которую я читала"],"Recomende um livro ou filme em 1 minuto.");
 N("h2",2,"Debate e discurso indireto","Диску́ссия","O1JxQ9OyJRQ","счита́ть=considerar=tchi-TAT;возража́ть=objetar=vaz-ra-JAT;довод=argumento=DÔ-vat;действи́тельно=de fato=dist-VI-til-na;зави́сеть от=depender de=za-VI-sit at;подводи́ть ито́ги=fazer um balanço=pad-va-DIT i-TÔ-gui",
-"Pergunta indireta usa <b>ли</b>: <b>Она́ спроси́ла, согла́сна ли я</b>. <b>Зави́сит от</b> pede genitivo.",["«Depende do contexto»:|Зави́сит от конте́кста|Зави́сит на конте́кст|Зави́сит с конте́кстом","Возража́ть é:|objetar|repetir|elogiar"],["Всё зави́сит ___ ситуа́ции.|от","Он спроси́л, смогу́ ___ я прийти́.|ли"],["Я счита́ю, что э́то действи́тельно ва́жный до́вод.|Considero um argumento de fato importante."],["Escreva: «Tudo depende de você.»","все зависит от тебя","все зависит от вас"],"Debata um tema por 2 minutos, defendendo os dois lados.");
+"Pergunta indireta usa <b>ли</b>: <b>Она́ спроси́ла, зна́ю ли я</b>. <b>Зави́сит от</b> pede genitivo.",["«Depende do contexto»:|Зави́сит от конте́кста|Зави́сит на конте́кст|Зави́сит с конте́кстом","Возража́ть é:|objetar|repetir|elogiar"],["Всё зави́сит ___ ситуа́ции.|от","Он спроси́л, смогу́ ___ я прийти́.|ли"],["Я счита́ю, что э́то действи́тельно ва́жный до́вод.|Considero um argumento de fato importante."],["Escreva: «Tudo depende de você.»","все зависит от тебя","все зависит от вас"],"Debata um tema por 2 minutos, defendendo os dois lados.");
 
 // Ordem do percurso: 6 módulos de 4 semanas
 const MODS=[["Primeiros passos",0,["a1","a2","a3","a4"]],["Vida prática",0,["d1","d2","d3","d4"]],["Contar e circular",1,["b1","b2","e1","e2"]],["Opinar e viajar",1,["b3","b4","f1","f2"]],["Trabalho e nuance",2,["c1","c2","g1","g2"]],["Cultura e mundo",2,["c3","c4","h1","h2"]]];
@@ -393,7 +393,7 @@ function build(m){const ls=MODS[m][2].map(les),voc=ls.flatMap(x=>x.v);
  ...EX[m].map(s=>{const [p,c,...e]=s.split("|");return mc(p,c,e)}),
  ...shuf(ls.flatMap(x=>x.gap)).slice(0,4).map(g=>({p:"Ouça e complete: <b>"+g[0]+"</b>",c:g[1],audio:g[2],type:1}))];}
 
-views.prova=m=>{Q=build(m);return `<button data-go="trilhas">← Meu percurso</button><h2>Prova do mês ${m+1}: ${MODS[m][0]}</h2><p>${Q.length} questões · nota mínima 70% · pode refazer quantas vezes quiser. Tente sem consultar.</p>
+views.prova=m=>{Q=build(m);return `<button data-go="trilhas">← Meu percurso</button><h2>Prova do mês ${m+1}: ${MODS[m][0]}</h2><p>${Q.length} questões · nota mínima 70% e pelo menos 2 respostas escritas certas · pode refazer quantas vezes quiser. Tente sem consultar.</p>
  ${Q.map((q,i)=>`<div class="card exq" style="margin-bottom:16px"><span class="tag">${i+1}</span><p>${q.p}</p>${q.audio?`<div class="row">${sb(q.audio,"🔊 Ouvir")}${sb(q.audio,"🐢",.55)}</div>`:""}${q.type?`<input type="text" aria-label="Resposta ${i+1}">`:`<div class="row">${q.o.map(o=>`<button data-pick="${esc(o)}" aria-pressed="false">${o}</button>`).join("")}</div>`}<div class="fb"></div></div>`).join("")}
  ${kb()}<div class="card"><h3>Produção oral e escrita</h3><p>Não vale nota automática: grave 1 minuto de fala e escreva 5 frases sobre o mês. Releia em voz alta.</p>${note("exam"+m,"Мои фразы...")}</div>
  <div class="row"><button class="primary" data-submit="${m}">Entregar prova</button></div><div id="result" class="card" hidden aria-live="polite"></div>`};
@@ -414,8 +414,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   const res=$("#result");res.hidden=false;
   if(ans.some(a=>!a)){res.textContent="Responda todas as questões antes de entregar.";return}
   let n=0;cards.forEach((c,i)=>{const ok=norm(ans[i])===norm(Q[i].c);n+=ok;const f=c.querySelector(".fb");f.className="fb "+(ok?"ok":"no");f.textContent=ok?"✓ Certo":"✗ Resposta: "+Q[i].c;c.querySelectorAll("[data-pick],input").forEach(x=>x.disabled=true)});
-  const s=Math.round(100*n/Q.length);P.exam[m]=Math.max(P.exam[m]||0,s);save();b.disabled=true;
-  res.innerHTML=`<div class="big">${s}%</div><p>${s>=70?"Aprovada! Pode seguir para o próximo mês.":"Ainda não. Reveja as lições dos itens errados e tente de novo."}</p><button data-exam="${m}">Refazer</button> <button data-go="trilhas">Voltar ao meu percurso</button>`}
+  const s=Math.round(100*n/Q.length);const esc4=cards.filter((c,i)=>Q[i].type&&norm(ans[i])===norm(Q[i].c)).length,passou=s>=70&&esc4>=2;P.exam[m]=Math.max(P.exam[m]||0,passou?s:Math.min(s,69));save();b.disabled=true;
+  res.innerHTML=`<div class="big">${s}%</div><p>${passou?"Aprovada! Pode seguir para o próximo mês.":s>=70?`Quase! Você acertou ${esc4} das escritas, e é preciso acertar pelo menos 2.`:"Ainda não. Reveja as lições dos itens errados e tente de novo."}</p><button data-exam="${m}">Refazer</button> <button data-go="trilhas">Voltar ao meu percurso</button>`}
  else if(d.export!==undefined){$("#bk").value=btoa(unescape(encodeURIComponent(JSON.stringify(P))));$("#bk").select();$("#bkfb").textContent="Copie e guarde o código."}
  else if(d.import!==undefined){try{const o=JSON.parse(decodeURIComponent(escape(atob($("#bk").value.trim()))));if(!o||typeof o.done!=="object"||typeof o.days!=="object")throw 0;
    for(const k in o.notes)o.notes[k]=String(o.notes[k]);P=Object.assign({done:{},notes:{},cards:{},exam:{},days:{}},o);for(const k in P.exam)P.exam[k]=+P.exam[k]||0;save();go("progresso")}
@@ -443,7 +443,7 @@ for(const k of Object.keys(PAGES))delete PAGES[k];
 Object.assign(PAGES,{inicio:"Início",trilhas:"Percurso",progresso:"Meu progresso"});
 let wt="licao",wid="";
 const card=(t,body)=>`<div class="card" style="margin-bottom:16px"><h3>${t}</h3>${body}</div>`;
-views.licao=id=>{if(id!==wid){wid=id;wt="licao"}
+views.licao=id=>{if(id!==wid){wid=id;wt=id==="a1"?"abc":"licao"}
  const ids=MODS.flatMap(m=>m[2]),w=ids.indexOf(id),x=les(id),pod=PODS[Math.floor(w/4)];
  const tabs=[["licao","Lição"],["cultura","Cultura"],["historia","História"],["turismo","Lugares"],["musica","Música"],["cinema",FILM[w]?"Cinema e vídeo":"Podcast"],...(w>=16?[["noticias","Notícias"]]:[]),["cartas","Flashcards"]];
  const plan=card(`Semana ${w+1}: seu plano`,DIAS.map((d,i)=>`<div class="row"><button data-day="${id+i}" class="${P.days[id+i]?"primary":""}" aria-pressed="${!!P.days[id+i]}">${P.days[id+i]?"✓":"Dia "+(i+1)}</button><span>${d}</span></div>`).join(""));
@@ -702,10 +702,11 @@ const emApp=/FBAN|FBAV|Instagram|; wv\)|WhatsApp/i.test(navigator.userAgent),emQ
 function fecha(){const g=$("#porta");g&&g.remove();document.body.style.overflow=""}
 // ===== PÁSSARO DE FOGO E TELA DE BOAS-VINDAS =====
 let viu=false;
+const acesa=i=>passed(i)&&MODS[i][2].every(id=>weekDone(id)===5);
 function passaro(){const cor=["#f2b134","#d7322a"];
  const P6=[["M170 225C120 195 70 200 45 240",45,240,12],["M170 232C115 220 75 240 58 290",58,290,13],["M175 238C125 250 95 285 98 335",98,335,14],["M182 242C150 275 135 315 152 355",152,355,14],["M190 244C185 295 200 330 220 352",220,352,13],["M200 240C215 285 245 310 288 320",288,320,12]];
- const n=MODS.filter((_,i)=>passed(i)).length;
- return `<svg class="ave" viewBox="10 15 378 362" role="img" aria-label="Pássaro de fogo com ${n} de 6 penas acesas">${P6.map(([d,x,y,r],i)=>`<g opacity="${i<n?1:.5}"><path d="${d}" fill="none" stroke="${cor[i%2]}" stroke-width="11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="#1d7874" stroke="#f2b134" stroke-width="5"/></g>`).join("")}
+ const n=MODS.filter((_,i)=>acesa(i)).length;
+ return `<svg class="ave" viewBox="10 15 378 362" role="img" aria-label="Pássaro de fogo com ${n} de 6 penas acesas">${P6.map(([d,x,y,r],i)=>`<g opacity="${acesa(i)?1:.5}"><path d="${d}" fill="none" stroke="${cor[i%2]}" stroke-width="11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="#1d7874" stroke="#f2b134" stroke-width="5"/></g>`).join("")}
  <g class="asa tras"><path d="M222 196C235 140 285 110 345 112C315 128 322 140 335 148C305 150 312 170 318 180C290 178 280 200 278 208C260 200 245 215 228 220Z" fill="#b92a23"/></g>
  <path d="M160 232C180 195 220 190 240 160C252 140 245 108 272 100C298 95 312 120 299 140C286 160 290 185 272 217C245 260 185 265 160 232Z" fill="#f2b134"/>
  <g class="asa"><path d="M210 195C180 110 120 80 60 90C100 110 90 125 75 135C110 135 100 158 95 170C125 162 125 190 125 200C150 185 175 215 205 218Z" fill="#d7322a"/><path d="M200 200C175 145 135 120 100 118C130 135 122 148 117 155C142 153 138 172 138 178C155 173 178 195 195 208Z" fill="#f2b134"/></g>
@@ -724,7 +725,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>.ave{display:block;width:10
 #porta.capa details{margin-top:18px;text-align:left;font-size:14px}</style>`);
 const semana=()=>{const k=IDS.findIndex(id=>weekDone(id)<5);return k<0?0:k};
 function capa(){fecha();const g=document.createElement("div");g.id="porta";g.className="capa";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Boas-vindas");
- const nome=user&&(user.displayName||"").trim().split(/\s+/)[0],n=MODS.filter((_,i)=>passed(i)).length;
+ const nome=user&&(user.displayName||"").trim().split(/\s+/)[0],n=MODS.filter((_,i)=>acesa(i)).length;
  g.innerHTML=`<div class="dentro">${passaro()}<h1>Приве́т${nome?", "+esc(nome):""}!</h1><p>(Oi!) Você está na semana ${semana()+1} de 24.<br>${n} de 6 penas acesas. Cada prova do mês aprovada acende uma.</p>
  <button class="primary" data-continuar>Continuar semana ${semana()+1}</button><button data-inicio>Ver a página inicial</button></div>`;
  document.body.appendChild(g);document.body.style.overflow="hidden"}
@@ -760,6 +761,66 @@ if(NUVEM){porta();
  Promise.all(["app","auth","firestore"].map(n=>import(FB_URL+n+".js"))).then(([A,U,F])=>{const app=A.initializeApp(FB_CONFIG);fb={...U,...F,auth:U.getAuth(app),db:F.getFirestore(app)};
   if($("#porta"))porta();U.onAuthStateChanged(fb.auth,entrou)})
  .catch(()=>{porta("Não foi possível carregar o login. Confira a internet e recarregue.")})}
+
+// ===== AJUSTES: gênero, prova, alfabeto primeiro, salvar resposta, flashcards =====
+const masc=()=>P.notes.genero==="m";
+const FORMAS={"была":"был","смотрела":"смотрел","работала":"работал","отдыхала":"отдыхал","согласна":"согласен","устала":"устал","потеряла":"потерял","писала":"писал","написала":"написал","решала":"решал","решила":"решил","читала":"читал","прочитала":"прочитал","сделала":"сделал","поехала":"поехал","согласилась":"согласился","отдохнула":"отдохнул","имела":"имел","знала":"знал","сказала":"сказал","хотела":"хотел","видела":"видел","познакомилась":"познакомился","ходила":"ходил","студентка":"студент"};
+const RX=Object.entries(FORMAS).map(([f,m])=>{const ac=w=>[...w].map(c=>c+"\u0301?").join("");let i=0;while(i<m.length&&f[i]===m[i])i++;
+ return [new RegExp("(?<![а-яё\u0301])"+ac(f)+"(?![а-яё\u0301])","gi"),t=>{let n=0,k=0;while(n<i){if(t[k]!=="\u0301")n++;k++}if(t[k]==="\u0301")k++;return t.slice(0,k)+m.slice(i)}]});
+function genero(t){if(!masc()||!t||/Она́? сказа́?ла/.test(t))return t;
+ for(const [r,f] of RX)t=t.replace(r,f);
+ return t.replace(/Obrigada/g,"Obrigado").replace(/obrigada(?![a-z])/g,"obrigado").replace(/Aprovada!/g,"Aprovado!").replace(/cansada/g,"cansado").replace(/\(fem\.\)/g,"(masc.)")
+  .replace(/(Concordo|estive|concordar) \(mulher\)/g,"$1 (homem)").replace(/Uma mulher diz/g,"Um homem diz").replace(/Джо́?йс/g,"Ива́н").replace(/Joyce\./g,"Ivan.")}
+const ATR=["data-say","data-ans","data-mic","data-pick","data-flip"];
+function converte(n){if(!masc())return;
+ if(n.nodeType===3){const p=n.parentElement;if(!p||/(Она́?|Ela) /.test((p.closest(".exq,.task")||p).textContent)||p.closest("textarea,script,style,#porta [data-gen]")||(p.closest("p")||p).textContent.includes("passado concorda em gênero"))return;const v=genero(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+ if(n.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName)||(n.matches(".exq,.task")&&/(Она́?|Ela) /.test(n.textContent)))return;
+ for(const a of ATR){const x=n.getAttribute(a);if(x){const v=genero(x);if(v!==x)n.setAttribute(a,v)}}
+ n.childNodes.forEach(converte)}
+const build0=build;build=m=>build0(m).map(q=>/(^|>)(Она́?|Ela) /.test(q.p)?q:({...q,p:genero(q.p),c:genero(q.c),audio:q.audio&&genero(q.audio),o:q.o&&q.o.map(genero)}));
+
+const escolha=()=>`<div data-gen style="margin-top:12px"><p>Como você fala de si em russo? As frases mudam.</p><div class="row"><button data-genero="m" class="${masc()?"primary":""}">No masculino</button><button data-genero="f" class="${P.notes.genero==="f"?"primary":""}">No feminino</button></div></div>`;
+const capa0=capa;capa=()=>{capa0();const d=$("#porta .dentro");
+ d.innerHTML=d.innerHTML.replace("Cada prova do mês aprovada acende uma.","Cada mês completo (dias de estudo e prova) acende uma.");
+ if(!P.notes.genero){d.querySelector("[data-continuar]").insertAdjacentHTML("beforebegin",escolha());d.querySelectorAll("[data-continuar],[data-inicio]").forEach(b=>b.hidden=true)}};
+{const v=views.progresso;views.progresso=views.trilhas=a=>v(a)+`<div class="card" style="margin-top:16px">${escolha()}</div>`}
+
+function enfeita(){
+ document.querySelectorAll("#app textarea[data-note]:not([data-ok])").forEach(t=>{t.dataset.ok=1;t.insertAdjacentHTML("afterend",`<div class="row"><button data-salvar>Salvar resposta</button></div><div class="fb" aria-live="polite"></div>`)});
+ const f=$("#app .flip:not([data-ok])");if(f){f.dataset.ok=1;f.insertAdjacentHTML("beforebegin","<p>Toque no cartão para ver a tradução.</p>")}
+ if($("#app .abc")&&!$("#irlicao"))$("#app").insertAdjacentHTML("beforeend",`<div class="row" id="irlicao"><button class="primary" data-wt="licao">Ir para a lição →</button></div>`)}
+document.head.insertAdjacentHTML("beforeend","<style>#porta button[hidden]{display:none!important}</style>");
+new MutationObserver(ms=>{enfeita();for(const m of ms){if(m.type==="characterData")converte(m.target);else m.addedNodes.forEach(converte)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.genero){P.notes.genero=b.dataset.genero;save();go(current[0],current[1],true);if($("#porta"))capa()}
+ else if(b.dataset.salvar!==undefined){const r=b.parentElement,t=r.previousElementSibling,m=r.nextElementSibling,cheio=t.value.trim();
+  if(cheio){P.notes[t.dataset.note]=t.value;save()}m.className="fb "+(cheio?"ok":"no");m.textContent=cheio?"Salvo ✓":"Escreva algo antes de salvar."}});
+enfeita();converte(document.body);
+
+// ===== ABERTURA: a história do pássaro de fogo =====
+let quadro=0,relogio=null,revendo=false;
+const QUADROS=[n=>[`Seja bem-vindo(a)${n?", "+n:""}!`,"Que bom ter você aqui. Antes de começar, conheça quem vai te acompanhar."],
+ ()=>["Este é o Жар-пти́ца","O pássaro de fogo (jar-PTI-tsa) dos contos russos. Uma única pena dele ilumina a escuridão e leva o herói a uma grande jornada."],
+ ()=>["Sua jornada começa agora","Cada mês completo, com os dias de estudo e a prova, acende uma pena. Em seis meses, ele brilha por inteiro."]];
+const capaNormal=capa;
+function abertura(){clearTimeout(relogio);fecha();const g=document.createElement("div");g.id="porta";g.className="capa";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Abertura");
+ const nome=user&&(user.displayName||"").trim().split(/\s+/)[0],[t,x]=QUADROS[quadro](nome?esc(nome):"");
+ g.innerHTML=`<div class="dentro">${passaro()}<h1>${t}</h1><p>${x}</p><p aria-hidden="true">${QUADROS.map((_,i)=>i===quadro?"●":"○").join(" ")}</p><button class="primary" data-passo>${quadro<2?"Próximo":"Vamos lá!"}</button><button data-pular>Pular</button></div>`;
+ document.body.appendChild(g);document.body.style.overflow="hidden";
+ const penas=[...g.querySelectorAll(".ave>g[opacity]")],calmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ if(quadro===2){penas.forEach((p,i)=>{p.style.transition="opacity .5s";p.setAttribute("opacity",calmo?1:.25);if(!calmo)setTimeout(()=>p.setAttribute("opacity",1),600+i*450)})}
+ else if(!calmo)relogio=setTimeout(()=>{if(g.isConnected){quadro++;abertura()}},6000)}
+function termina(){clearTimeout(relogio);quadro=0;revendo=false;if(!P.notes.intro){P.notes.intro="1";save()}capa()}
+capa=()=>{
+ // com conta, espera o progresso da nuvem antes de decidir se é a primeira vez
+ if(revendo||(!P.notes.intro&&(!user||pronto))){if(!$("#porta [data-passo]"))abertura();return}
+ clearTimeout(relogio);capaNormal();$("#porta .dentro").insertAdjacentHTML("beforeend",`<button data-rever>Rever a história</button>`)};
+addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.passo!==undefined){if(quadro<2){quadro++;abertura()}else termina()}
+ else if(b.dataset.pular!==undefined)termina();
+ else if(b.dataset.rever!==undefined){revendo=true;quadro=0;abertura()}});
+{const v=views.progresso;views.progresso=views.trilhas=a=>v(a)+`<div class="row"><button data-rever>Rever a história do pássaro</button></div>`}
+if($("#porta [data-continuar]"))capa();
 </script>
 </body>
 </html>
