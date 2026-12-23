@@ -678,6 +678,7 @@ function junta(a,b){a=Object.assign(vazio(),a);b=Object.assign(vazio(),b);const 
  r.ts=Math.max(a.ts||0,b.ts||0);return r}
 const igual=(a,b)=>["done","notes","cards","exam","days","score"].every(k=>{const x=a[k]||{},y=b[k]||{};return Object.keys({...x,...y}).every(i=>JSON.stringify(x[i])===JSON.stringify(y[i]))});
 function aplica(m){const mudou=!igual(P,m);P=Object.assign(m,{uid:user.uid});persist();
+ if($("#porta [data-continuar]"))capa();
  const f=document.activeElement;if(mudou&&current[0]!=="prova"&&!(f&&/INPUT|TEXTAREA/.test(f.tagName)))go(current[0],current[1],true)}
 function mostra(s){status=s;const el=$("#syncst");if(el)el.textContent=s}
 const ref=()=>fb.doc(fb.db,"users",user.uid);
@@ -692,37 +693,69 @@ function entrou(u){user=u;pronto=false;unsub&&unsub();unsub=null;
  if(!u){go(current[0],current[1],true);if(!visitante)porta();return}
  // progresso de outra conta neste aparelho não se mistura
  if(P.uid&&P.uid!==u.uid){P=vazio();persist()}
- fecha();mostra("Carregando seu progresso…");go(current[0],current[1],true);
+ mostra("Carregando seu progresso…");go(current[0],current[1],true);if(!viu)capa();else fecha();
  unsub=fb.onSnapshot(ref(),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
    let r={};try{if(s.exists())r=JSON.parse(s.data().data)}catch(e){mostra("Não consegui ler o progresso salvo.");return}
    const m=junta(r,P),falta=!s.exists()||!igual(r,m);pronto=true;aplica(m);if(falta){sujo=true;envia()}else mostra("Salvo na nuvem ✓")},
   ()=>mostra("Sem acesso à nuvem. Confira as regras do banco."))}
 const emApp=/FBAN|FBAV|Instagram|; wv\)|WhatsApp/i.test(navigator.userAgent),emQuadro=window.top!==window;
 function fecha(){const g=$("#porta");g&&g.remove();document.body.style.overflow=""}
-function porta(msg){fecha();const g=document.createElement("div");g.id="porta";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Entrar");
- g.innerHTML=`<div class="card"><h1>Поехали!</h1><p>Entre com sua conta Google para salvar seu progresso e continuar em qualquer aparelho.</p>
+// ===== PÁSSARO DE FOGO E TELA DE BOAS-VINDAS =====
+let viu=false;
+function passaro(){const cor=["#f2b134","#d7322a"];
+ const P6=[["M170 225C120 195 70 200 45 240",45,240,12],["M170 232C115 220 75 240 58 290",58,290,13],["M175 238C125 250 95 285 98 335",98,335,14],["M182 242C150 275 135 315 152 355",152,355,14],["M190 244C185 295 200 330 220 352",220,352,13],["M200 240C215 285 245 310 288 320",288,320,12]];
+ const n=MODS.filter((_,i)=>passed(i)).length;
+ return `<svg class="ave" viewBox="10 15 378 362" role="img" aria-label="Pássaro de fogo com ${n} de 6 penas acesas">${P6.map(([d,x,y,r],i)=>`<g opacity="${i<n?1:.5}"><path d="${d}" fill="none" stroke="${cor[i%2]}" stroke-width="11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="#1d7874" stroke="#f2b134" stroke-width="5"/></g>`).join("")}
+ <g class="asa tras"><path d="M222 196C235 140 285 110 345 112C315 128 322 140 335 148C305 150 312 170 318 180C290 178 280 200 278 208C260 200 245 215 228 220Z" fill="#b92a23"/></g>
+ <path d="M160 232C180 195 220 190 240 160C252 140 245 108 272 100C298 95 312 120 299 140C286 160 290 185 272 217C245 260 185 265 160 232Z" fill="#f2b134"/>
+ <g class="asa"><path d="M210 195C180 110 120 80 60 90C100 110 90 125 75 135C110 135 100 158 95 170C125 162 125 190 125 200C150 185 175 215 205 218Z" fill="#d7322a"/><path d="M200 200C175 145 135 120 100 118C130 135 122 148 117 155C142 153 138 172 138 178C155 173 178 195 195 208Z" fill="#f2b134"/></g>
+ <g fill="none" stroke="#f2b134" stroke-width="3" stroke-linecap="round"><path d="M268 101C262 80 250 68 236 62"/><path d="M276 99V55"/><path d="M284 101C292 80 304 68 318 64"/></g>
+ <g fill="#d7322a"><circle cx="236" cy="62" r="7"/><circle cx="276" cy="52" r="8"/><circle cx="318" cy="64" r="7"/><path d="M300 117L336 127L298 138Z"/><path d="M208 232C224 242 248 232 258 212C238 222 224 225 208 232Z"/></g>
+ <circle cx="279" cy="121" r="9" fill="#f4ecdf"/><circle cx="281" cy="121" r="5" fill="#14213d"/></svg>`}
+document.head.insertAdjacentHTML("beforeend",`<style>.ave{display:block;width:100%;max-width:300px;margin:0 auto}
+.ave .asa{transform-box:view-box;transform-origin:205px 208px;animation:bate 6s ease-in-out infinite}.ave .asa.tras{transform-origin:228px 210px;animation-name:bate2}
+@keyframes bate{0%,68%,100%{transform:rotate(0)}74%,86%{transform:rotate(-24deg)}80%,92%{transform:rotate(10deg)}}
+@keyframes bate2{0%,68%,100%{transform:rotate(0)}74%,86%{transform:rotate(24deg)}80%,92%{transform:rotate(-10deg)}}
+@media (prefers-reduced-motion:reduce){.ave .asa{animation:none}}
+#porta.capa{position:fixed;inset:0;z-index:999;background:#14213d;overflow:auto;display:block;padding:24px 18px}
+#porta.capa .dentro{max-width:420px;margin:0 auto;text-align:center;color:#f4ecdf}
+#porta.capa h1{color:#f4ecdf;margin:8px 0}#porta.capa .dentro>p{color:#f4ecdf}
+#porta.capa button,#porta.capa .btn{width:100%;margin-top:12px}
+#porta.capa details{margin-top:18px;text-align:left;font-size:14px}</style>`);
+const semana=()=>{const k=IDS.findIndex(id=>weekDone(id)<5);return k<0?0:k};
+function capa(){fecha();const g=document.createElement("div");g.id="porta";g.className="capa";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Boas-vindas");
+ const nome=user&&(user.displayName||"").trim().split(/\s+/)[0],n=MODS.filter((_,i)=>passed(i)).length;
+ g.innerHTML=`<div class="dentro">${passaro()}<h1>Приве́т${nome?", "+esc(nome):""}!</h1><p>(Oi!) Você está na semana ${semana()+1} de 24.<br>${n} de 6 penas acesas. Cada prova do mês aprovada acende uma.</p>
+ <button class="primary" data-continuar>Continuar semana ${semana()+1}</button><button data-inicio>Ver a página inicial</button></div>`;
+ document.body.appendChild(g);document.body.style.overflow="hidden"}
+function porta(msg){fecha();const g=document.createElement("div");g.id="porta";g.className="capa";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Entrar");
+ g.innerHTML=`<div class="dentro">${passaro()}<h1>Поехали!</h1><p>Russo em 6 meses, uma semana de cada vez.</p><p>Entre com sua conta Google para salvar seu progresso e continuar em qualquer aparelho.</p>
  ${emApp?`<div class="tip">Você abriu o link dentro de um aplicativo. Toque em ⋮ e escolha <b>Abrir no Chrome</b> (ou no navegador) para entrar.</div>`:""}
  ${emQuadro?`<a class="btn primary" href="${location.href}" target="_blank" rel="noopener">Abrir o curso em tela cheia ↗</a>`:`<button class="primary" data-entrar ${fb?"":"disabled"}>${fb?"Entrar com Google":"Carregando…"}</button>`}
  <p class="fb no" id="loginfb" aria-live="polite">${msg||""}</p>
  <button data-visitante>Continuar sem conta (salva só neste aparelho)</button>
  <details><summary>Privacidade: o que fica guardado</summary><p>Ao entrar, o Google Firebase guarda seu nome, e-mail e foto da conta, para o login, além do seu progresso e dos textos que você escrever nas tarefas, para sincronizar seu curso. Não escreva dados sensíveis. Em “Meu percurso” você pode apagar o progresso da nuvem. Para excluir também a conta de acesso, fale com quem compartilhou o curso com você.</p></details></div>`;
  document.body.appendChild(g);document.body.style.overflow="hidden"}
-const conta=()=>!NUVEM?"":user?`<div class="card" style="margin-top:16px"><p>Conectada como <b>${esc(user.displayName||user.email||"")}</b></p><p id="syncst" aria-live="polite">${status}</p><div class="row"><button data-sair>Sair</button><button data-apagar>Apagar meu progresso da nuvem</button></div></div>`
+const conta=()=>!NUVEM?"":user?`<div class="card" style="margin-top:16px"><p>Conta: <b>${esc(user.displayName||user.email||"")}</b></p><p id="syncst" aria-live="polite">${status}</p><div class="row"><button data-sair>Sair</button><button data-apagar>Apagar meu progresso da nuvem</button></div></div>`
  :`<div class="card" style="margin-top:16px"><p>Seu progresso está salvo <b>só neste aparelho</b>.</p><button data-porta>Entrar com Google</button></div>`;
 for(const k of ["inicio","progresso"]){const v=views[k];views[k]=a=>v(a)+conta()}
 views.trilhas=views.progresso;
+{const v=views.progresso;views.progresso=views.trilhas=a=>`<div class="card" style="background:#14213d;margin-bottom:16px">${passaro()}</div>`+v(a)}
 const limpa=()=>{P=vazio();try{localStorage.removeItem("poehali")}catch(e){}};
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
- if(d.entrar!==undefined){const p=new fb.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
+ if(d.entrar!==undefined){viu=false;const p=new fb.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
   fb.signInWithPopup(fb.auth,p).catch(x=>{const el=$("#loginfb");if(el)el.textContent=x.code==="auth/popup-blocked"?"O navegador bloqueou a janela. Permita pop-ups e tente de novo.":x.code==="auth/unauthorized-domain"?"Este endereço ainda não foi autorizado no Firebase.":x.code==="auth/popup-closed-by-user"?"A janela foi fechada antes de terminar.":"Não deu para entrar ("+x.code+")."})}
- else if(d.visitante!==undefined){visitante=true;fecha()}
+ else if(d.visitante!==undefined){visitante=true;capa()}
+ else if(d.continuar!==undefined){viu=true;fecha();go("licao",IDS[semana()])}
+ else if(d.inicio!==undefined&&b.closest("#porta")){viu=true;fecha();go("inicio")}
  else if(d.porta!==undefined){visitante=false;porta()}
- else if(d.sair!==undefined){if(sujo&&!(await envia())&&!confirm("Ainda há progresso não salvo na nuvem. Sair mesmo assim e perdê-lo?"))return;clearTimeout(timer);unsub&&unsub();unsub=null;sujo=false;limpa();visitante=false;await fb.signOut(fb.auth)}
+ else if(d.sair!==undefined){if(sujo&&!(await envia())&&!confirm("Ainda há progresso não salvo na nuvem. Sair mesmo assim e perdê-lo?"))return;clearTimeout(timer);unsub&&unsub();unsub=null;sujo=false;limpa();visitante=false;viu=false;await fb.signOut(fb.auth)}
  else if(d.apagar!==undefined){if(!confirm("Apagar todo o seu progresso, da nuvem e deste aparelho? Não dá para desfazer."))return;
   clearTimeout(timer);unsub&&unsub();unsub=null;pronto=false;sujo=false;
   try{await fb.deleteDoc(ref())}catch(x){alert("Não consegui apagar agora. Tente de novo com internet.");return entrou(user)}
-  limpa();visitante=false;await fb.signOut(fb.auth)}});
+  limpa();visitante=false;viu=false;await fb.signOut(fb.auth)}});
 go("inicio");
+if(!NUVEM)capa();
 if(NUVEM){porta();
  Promise.all(["app","auth","firestore"].map(n=>import(FB_URL+n+".js"))).then(([A,U,F])=>{const app=A.initializeApp(FB_CONFIG);fb={...U,...F,auth:U.getAuth(app),db:F.getFirestore(app)};
   if($("#porta"))porta();U.onAuthStateChanged(fb.auth,entrou)})
