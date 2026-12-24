@@ -1040,6 +1040,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 
 // ===== LOGIN COM GOOGLE E PROGRESSO NA NUVEM =====
 const FB_CONFIG={apiKey:"AIzaSyCln7o8TfB1nODN0GhWIQBsn3gu94PZm0Y",authDomain:"aprenda-russo.firebaseapp.com",projectId:"aprenda-russo",storageBucket:"aprenda-russo.firebasestorage.app",messagingSenderId:"212697026960",appId:"1:212697026960:web:248dd5fbfa083653132315"};
+// chave do site (reCAPTCHA Enterprise) para a conversa ao vivo: cole entre as aspas. Ela é pública, pode ficar aqui.
+const CHAVE_RECAPTCHA="6Ldi_U8uAAAAAPWJ4gr5rZtp9nDDHAap1hHj9Zwm";
 const FB_URL="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
 const NUVEM=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
 let fb=null,user=null,pronto=false,timer=null,unsub=null,status="",visitante=false,sujo=false;
@@ -1631,12 +1633,14 @@ caixa(`Com ${h.quem}`,`<p>${h.cena}</p><p><small>Para ter na ponta da língua:</
 PAGES.conversar="Conversar";
 const instrucao=w=>`Você é uma pessoa russa, adulta e simpática, numa situação do dia a dia com um brasileiro que está aprendendo russo (tema ${w+1} de 24, nível iniciante). Tema: ${TEMAS[w][0]}. Situação: ${CONV[w][0]} Assuma o papel natural nessa cena (atendente, colega, amigo, médico...). O aluno já sabe dizer frases como: ${CONV[w].slice(1).map(x=>x.split("|")[3]).join(" ")} Foco gramatical: ${NV[IDS[w]].t}.
 Regras: fale russo, bem devagar, uma frase curta por vez, e espere a resposta. Trate o aluno no ${P.notes.genero==="m"?"masculino":"feminino"}. Se o aluno travar, errar muito ou falar português, ajude com uma frase curta em português, diga o modelo em russo e peça para repetir. Corrija no máximo um erro por vez. Depois de umas seis trocas, despeça-se em russo e diga em português uma coisa que o aluno fez bem e uma para treinar. Mantenha a conversa adequada a um curso de idiomas.`;
-var carregaIA=()=>import(FB_URL+"ai.js");
+var carregaIA=()=>import(FB_URL+"ai.js"),carregaAC=()=>import(FB_URL+"app-check.js"),protegido=null;
+// App Check: o Gemini só aceita chamadas que provem vir deste site
+const protege=()=>protegido||(protegido=CHAVE_RECAPTCHA?carregaAC().then(C=>C.initializeAppCheck(fb.auth.app,{provider:new C.ReCaptchaEnterpriseProvider(CHAVE_RECAPTCHA),isTokenAutoRefreshEnabled:true})).catch(e=>{protegido=null;throw e}):Promise.resolve());
 const aviso=t=>{const e=$("#vivo");if(e)e.textContent=t},botoes=on=>{const a=$("[data-ligar]"),b=$("[data-desligar]");if(a){a.hidden=on;b.hidden=!on;a.disabled=false}};
 async function desligar(msg){const v=viva;viva=null;if(!v)return;clearInterval(v.vigia);clearTimeout(v.fim);try{v.ctrl&&await v.ctrl.stop()}catch(e){}try{v.sessao&&await v.sessao.close()}catch(e){}botoes(false);aviso(msg||"Conversa encerrada.")}
 async function ligar(b){if(viva)return;if(!fb||!fb.auth.currentUser)return aviso("Entre com sua conta Google para conversar.");
  const v=viva={};b.disabled=true;aviso("Conectando…");
- try{const A=await carregaIA(),ia=A.getAI(fb.auth.app,{backend:new A.GoogleAIBackend()});let erro;
+ try{await protege();const A=await carregaIA(),ia=A.getAI(fb.auth.app,{backend:new A.GoogleAIBackend()});let erro;
   for(const nome of ["gemini-4-live","gemini-3.8-live"]){try{v.sessao=await A.getLiveGenerativeModel(ia,{model:nome,systemInstruction:instrucao(capW),generationConfig:{responseModalities:[A.ResponseModality.AUDIO]}}).connect();break}catch(e){erro=e}}
   if(!v.sessao)throw erro;if(viva!==v)return v.sessao.close();
   v.ctrl=await A.startAudioConversation(v.sessao);if(viva!==v){await v.ctrl.stop();return v.sessao.close()}
@@ -1645,7 +1649,7 @@ async function ligar(b){if(viva)return;if(!fb||!fb.auth.currentUser)return aviso
   v.vigia=setInterval(()=>{if(!$("#vivo"))desligar();else if(v.sessao.isClosed)desligar("A conversa caiu. Toque para começar de novo.")},1000);
   v.fim=setTimeout(()=>desligar("Cinco minutos! Volte na próxima semana ou comece outra."),3e5)}
  catch(e){console.error(e);const x=String(e&&(e.name+" "+e.message));await desligar();botoes(false);
-  aviso(/NotAllowed|Permission denied/i.test(x)?"O microfone foi bloqueado. Libere nas permissões do navegador.":"Não consegui conectar. Confira se o AI Logic está ativado no Firebase. Detalhe: "+x.slice(0,160))}}
+  aviso(/NotAllowed|Permission denied/i.test(x)?"O microfone foi bloqueado. Libere nas permissões do navegador.":(/app-?check|recaptcha/i.test(x)?"O Firebase não reconheceu o site. Confira a chave do reCAPTCHA. Detalhe: ":!CHAVE_RECAPTCHA?"A conversa ao vivo ainda não foi configurada: falta a chave do reCAPTCHA. Detalhe: ":"Não consegui conectar. Confira se o AI Logic está ativado no Firebase. Detalhe: ")+x.slice(0,160))}}
 addEventListener("change",e=>{if(e.target.matches("[data-cap]")){desligar();capW=+e.target.value;go("conversar",null,true)}});
 addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.conversar!==undefined){capW=+b.dataset.conversar;go("conversar")}
